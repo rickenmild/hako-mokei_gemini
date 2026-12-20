@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#261c14" />
+  <title>箱と作品 — 模型棚＆完成品雑誌</title>
+  <style>
+    :root {
+      --wood-dark: #261c14;
+      --wood-mid: #7d5b3b;
+      --wood-light: #e4d2b4;
+      --accent-red: #c44424;
+      --accent-gold: #e89836;
+      --accent-blue: #25589b;
+      --ink: #1e1a16;
+      --ink-muted: #6c5e50;
+      --surface: #fbf8f2;
+      --border: #d8c8b0;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: #1b140e;
+      color: var(--ink);
+      height: 100%;
+      overflow: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* iPhone幅優先（PC表示時は中央にiPhoneモック幅で表示） */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      position: relative;
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    /* ヘッダー */
+    .top-bar {
+      background: linear-gradient(180deg, #35271c 0%, #241a12 100%);
+      color: #f7efe2;
+      padding-top: var(--safe-top);
+      border-bottom: 1px solid #4d3928;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    .brand-area { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-name { font-weight: 900; font-size: 16px; letter-spacing: 0.06em; white-space: nowrap; }
+    .ws-badge {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+    }
+    .ws-personal { background: rgba(255,255,255,0.16); color: #f2e7d5; }
+    .ws-demo { background: var(--accent-gold); color: #26180a; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-chip {
+      background: rgba(255,255,255,0.12);
+      color: #f7efe2;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-chip:active { opacity: 0.8; }
+
+    .demo-banner {
+      background: #a94418;
+      color: #fff9f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-link-light {
+      background: rgba(255,255,255,0.22);
+      border: none;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* メインビュー */
+    .main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      background: var(--surface);
+    }
+    .tab-view { min-height: 100%; padding-bottom: 24px; }
+
+    /* 下部タブ（左から必ず：スキャン・箱・雑誌） */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #fdf9f2;
+      border-top: 1px solid #d5c3a8;
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .nav-tab {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #706254;
+      position: relative;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-tab.active { color: var(--accent-red); font-weight: 900; }
+    .nav-tab.active::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--accent-red);
+      border-radius: 0 0 3px 3px;
+    }
+    .nav-icon-wrap { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+    .nav-icon { width: 26px; height: 26px; object-fit: contain; display: block; }
+    .nav-tab .icon-on { display: none; }
+    .nav-tab.active .icon-off { display: none; }
+    .nav-tab.active .icon-on { display: block; }
+
+    /* ========== 「箱」画面：木製模型店ラック ========== */
+    .shelf-summary-bar {
+      background: #3a2c21;
+      color: #f4ead9;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .shelf-stats {
+      font-size: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0.94;
+    }
+    .shelf-filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: transparent;
+      color: #efe3cf;
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active { background: #f2e4cc; color: #261c14; border-color: #f2e4cc; }
+
+    .wood-rack {
+      position: relative;
+      min-height: calc(100dvh - 190px);
+      background-color: #dcc7a4;
+      background-image: var(--asset-wood-back);
+      background-size: 256px 256px;
+      padding: 14px 16px 32px;
+      box-shadow: inset 14px 0 18px -10px rgba(40,22,8,0.58), inset -14px 0 18px -10px rgba(40,22,8,0.58);
+    }
+    .wood-rack::before, .wood-rack::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 12px;
+      background-image: var(--asset-shelf-pillar);
+      background-size: 12px auto;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .wood-rack::before { left: 0; }
+    .wood-rack::after { right: 0; }
+
+    .shelf-tier { margin-bottom: 16px; position: relative; }
+    .shelf-tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .shelf-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 98px;
+      height: 28px;
+      padding: 0 20px;
+      background-image: var(--asset-label-plate);
+      background-size: 100% 100%;
+      color: #2c2015;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+    .shelf-tag.tag-wip { color: #b63218; }
+    .shelf-count-mini {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4a3520;
+      background: rgba(255,250,240,0.78);
+      padding: 2px 8px;
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    .shelf-boxes-area {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 4px 6px 0;
+      align-items: stretch;
+    }
+
+    .model-box-btn {
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+    .model-box-btn:active { transform: scale(0.985); }
+
+    /* 複数箱の積層表現 */
+    .model-box-btn.is-stacked { padding-top: 7px; }
+    .model-box-btn.is-stacked::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 7px; right: 7px; height: 8px;
+      background: linear-gradient(180deg, #f0e8db 0%, #c8bba6 100%);
+      border: 1px solid rgba(30,22,14,0.38);
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
+
+    .box-spine-card {
+      position: relative;
+      width: 100%;
+      min-height: 74px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(30,20,12,0.48);
+      box-shadow: 0 5px 8px rgba(34,20,8,0.42), inset 0 1px 0 rgba(255,255,255,0.55);
+      background: #f5f1e8;
+      display: flex;
+      align-items: stretch;
+    }
+    .box-spine-photo {
+      width: 100%;
+      height: 78px;
+      object-fit: cover;
+      background: #23201d;
+      display: block;
+    }
+
+    /* 専用仮箱（画像未取得時・捏造なし） */
+    .dummy-box {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      min-height: 74px;
+      background: repeating-linear-gradient(135deg, #f4eee1 0 10px, #ebe2d2 10px 20px);
+    }
+    .dummy-box-band {
+      width: 54px;
+      background: #4b5563;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dummy-box-band.g-HG { background: #26569c; }
+    .dummy-box-band.g-MG { background: #262c3e; }
+    .dummy-box-band.g-RG { background: #3f4856; }
+    .dummy-box-band.g-食玩 { background: #c4621a; }
+    .dummy-box-body { padding: 8px 10px; flex: 1; min-width: 0; }
+    .dummy-box-title {
+      font-size: 13px; font-weight: 800; color: #1f1b17;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dummy-box-meta { font-size: 10.5px; color: #6e6255; margin-top: 3px; }
+    .dummy-box-missing {
+      display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 800;
+      color: #8a4b12; background: #f9e6c8; padding: 1px 6px; border-radius: 4px;
+    }
+
+    .box-overlay-badges {
+      position: absolute; top: 5px; right: 6px; display: flex; gap: 4px; pointer-events: none; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .qty-pill {
+      background: rgba(24,18,12,0.88); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28);
+    }
+    .blind-pill {
+      background: #d97706; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .wip-pill {
+      background: #c44424; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px;
+    }
+
+    /* 白木の棚板（透過影付き独立PNG） */
+    .shelf-plank {
+      width: calc(100% + 16px);
+      margin: 0 -8px;
+      height: 36px;
+      background-image: var(--asset-shelf-plank);
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    /* ========== 「スキャン」画面 ========== */
+    .scan-stage { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .camera-box {
+      position: relative;
+      background: #141210;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #cameraVideo { width: 100%; height: 100%; object-fit: cover; }
+    .reticle {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .reticle-frame {
+      width: 78%; height: 52%; border: 2px solid rgba(255,255,255,0.88);
+      border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.42);
+    }
+    .reticle-laser {
+      position: absolute; width: 72%; height: 2px; background: #ff5630;
+      box-shadow: 0 0 8px #ff5630;
+    }
+    .camera-hint {
+      position: absolute; top: 8px; margin: 0; font-size: 11px; color: #fff;
+      background: rgba(0,0,0,0.65); padding: 3px 10px; border-radius: 99px;
+      max-width: 92%; text-align: center;
+    }
+    .camera-controls {
+      position: absolute; bottom: 8px; left: 8px; right: 8px;
+      display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-cam {
+      background: rgba(28,22,18,0.86); color: #fff; border: 1px solid rgba(255,255,255,0.32);
+      border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .scan-fallback-card, .quick-register-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(45,32,18,0.06);
+    }
+    .jan-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .jan-input-row input {
+      flex: 1; padding: 10px 12px; border: 1px solid #c9b89e; border-radius: 8px; font-size: 15px;
+      min-width: 0;
+    }
+    .fallback-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .demo-scan-bar { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d8c8b0; }
+    .mini-label { margin: 0 0 6px; font-size: 11px; font-weight: 800; color: #8c4616; }
+    .demo-scan-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-scan {
+      background: #fdf0df; color: #6e340b; border: 1px solid #e6be8a;
+      border-radius: 6px; padding: 6px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .chip-scan:active { background: #f6dcb8; }
+
+    .qr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .badge { background: #2b2119; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+    .api-pill { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+    .qr-body { display: flex; flex-direction: column; gap: 8px; }
+    .qr-thumb img { width: 100%; max-height: 92px; object-fit: contain; border-radius: 6px; background: #222; display: block; }
+    .field-label { display: block; font-size: 11px; font-weight: 800; color: var(--ink-muted); margin-bottom: 3px; }
+    .qr-fields input[type="text"], .qr-fields select,
+    .modal-sheet input[type="text"], .modal-sheet select, .modal-sheet textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #c9b89e; border-radius: 8px; font-size: 14px; background: #fff;
+      font-family: inherit;
+    }
+    .qr-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .shokugan-row {
+      margin-top: 8px; background: #fdf3e3; padding: 8px 10px; border-radius: 8px; border: 1px solid #e6c692;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .checkbox-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #5c3410; }
+    .qr-qty-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .qty-stepper { display: flex; align-items: center; border: 1px solid #c9b89e; border-radius: 8px; overflow: hidden; }
+    .qty-stepper button { width: 34px; height: 34px; border: none; background: #f3eadb; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .qty-stepper span { min-width: 30px; text-align: center; font-weight: 900; }
+    .btn-mini-photo {
+      margin-left: auto; background: #efe4d2; color: #3b2c1d; padding: 7px 10px;
+      border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .source-note { font-size: 11px; color: var(--ink-muted); margin: 8px 0 0; word-break: break-all; }
+    .qr-footer { display: flex; gap: 8px; margin-top: 12px; }
+    .qr-footer button { flex: 1; }
+
+    /* ========== 「雑誌」画面：市販模型誌クオリティ表紙 ========== */
+    .mag-toolbar {
+      padding: 14px 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: #f6f0e4;
+    }
+    .mag-section-title { margin: 0; font-size: 17px; font-weight: 900; }
+    .mag-section-sub { margin: 2px 0 0; font-size: 11px; color: var(--ink-muted); }
+
+    .magazine-grid {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mag-cover-card {
+      position: relative;
+      aspect-ratio: 3 / 4.18;
+      border-radius: 4px;
+      overflow: hidden;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      background: #14171d;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.34), -3px 0 0 rgba(255,255,255,0.16) inset;
+    }
+    .mag-cover-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .mag-cover-scrim-top {
+      position: absolute; inset: 0 0 auto 0; height: 42%;
+      background: linear-gradient(180deg, rgba(6,8,12,0.84) 0%, rgba(6,8,12,0.28) 68%, transparent 100%);
+    }
+    .mag-cover-scrim-bot {
+      position: absolute; inset: auto 0 0 0; height: 48%;
+      background: linear-gradient(0deg, rgba(6,8,12,0.94) 0%, rgba(6,8,12,0.48) 64%, transparent 100%);
+    }
+    .mag-cover-overlay {
+      position: relative; z-index: 2; height: 100%; padding: 9px 10px 10px;
+      display: flex; flex-direction: column; justify-content: space-between; color: #fff;
+    }
+    .mag-meta-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 9px; font-weight: 800; letter-spacing: 0.08em; opacity: 0.92;
+      border-bottom: 1px solid rgba(255,255,255,0.45); padding-bottom: 3px;
+    }
+    .mag-masthead {
+      margin: 4px 0 0; font-size: 19px; line-height: 1.08; font-weight: 900;
+      letter-spacing: -0.02em; color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.78);
+      word-break: break-word;
+    }
+    .mag-bottom-stack { display: flex; flex-direction: column; gap: 4px; }
+    .mag-feature-tag {
+      display: inline-block; align-self: flex-start;
+      background: #d9381e; color: #fff; font-size: 9px; font-weight: 900;
+      padding: 2px 6px; letter-spacing: 0.08em;
+    }
+    .mag-feature-head {
+      margin: 0; font-size: 13px; line-height: 1.24; font-weight: 900; color: #ffe46b;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+    .mag-coverlines {
+      list-style: none; margin: 2px 0 0; padding: 0;
+      font-size: 9.5px; line-height: 1.35; font-weight: 700; color: #f3f4f6;
+    }
+
+    /* 雑誌本文（紙肌テクスチャ） */
+    .mag-reader-article {
+      background-image: var(--asset-paper-tex);
+      background-color: #f6f4ef;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      border: 1px solid #dfd7c9;
+    }
+    .article-sec { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #d9d2c5; }
+    .article-sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .article-sec h3 {
+      margin: 0 0 6px; font-size: 14px; font-weight: 900; color: #241c15;
+      border-left: 4px solid var(--accent-red); padding-left: 8px;
+    }
+    .article-body { font-size: 13px; line-height: 1.72; white-space: pre-wrap; margin: 0; }
+    .unverified-chip {
+      display: inline-block; font-size: 11px; font-weight: 800; color: #8a4b12;
+      background: #fae8cc; padding: 2px 8px; border-radius: 4px;
+    }
+
+    /* 共通ボタン・モーダル・トースト */
+    .btn-primary {
+      background: var(--accent-red); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-secondary {
+      background: #ede4d5; color: #2d2319; border: 1px solid #cbb99e; border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .btn-accent {
+      background: var(--accent-blue); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-danger {
+      background: #fff1f0; color: #b42318; border: 1px solid #f4b8b4; border-radius: 8px;
+      padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,10,6,0.68); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 430px; max-height: 92dvh; overflow-y: auto;
+      background: #fdfbf7; border-radius: 16px 16px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 15.5px; font-weight: 900; }
+
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(74px + var(--safe-bottom)); z-index: 60;
+      background: #1f1a16; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.42); max-width: 92vw;
+    }
+    .toast-undo {
+      background: var(--accent-gold); color: #1f160c; border: none;
+      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .yahoo-credit { text-align: center; padding: 12px 8px; font-size: 11px; }
+    .yahoo-credit a { color: #5c4936; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ヘッダー -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand-area">
+          <span class="brand-name">箱と作品</span>
+          <span id="workspaceBadge" class="ws-badge ws-demo">デモ体験中</span>
+        </div>
+        <div class="top-actions">
+          <button id="btnToggleDemo" class="btn-chip" type="button" aria-pressed="true">自分の棚へ</button>
+          <button id="btnOpenSettings" class="btn-chip" type="button" aria-label="設定・バックアップ">設定</button>
+        </div>
+      </div>
+      <div id="demoBanner" class="demo-banner" role="status">
+        <span>デモ体験中（自分の在庫とは完全分離）</span>
+        <button id="btnResetDemo" class="btn-link-light" type="button">デモ初期化</button>
+      </div>
+    </header>
+
+    <!-- メインビュー -->
+    <main class="main-viewport">
+      <!-- ① スキャン画面 -->
+      <section id="view-scan" class="tab-view hidden" aria-label="スキャンと新規登録">
+        <div class="scan-stage">
+          <div class="camera-box">
+            <video id="cameraVideo" playsinline autoplay muted></video>
+            <canvas id="scanCanvas" class="hidden"></canvas>
+            <div class="reticle" aria-hidden="true">
+              <div class="reticle-frame"></div>
+              <div class="reticle-laser"></div>
+              <p id="cameraStatusText" class="camera-hint">JAN/EAN-13・EAN-8を枠内に合わせてください</p>
+            </div>
+            <div class="camera-controls">
+              <button id="btnStartCamera" class="btn-cam" type="button">カメラ起動</button>
+              <button id="btnTorch" class="btn-cam hidden" type="button">ライト</button>
+              <label class="btn-cam" for="inputBarcodePhoto">静止画読取</label>
+              <input id="inputBarcodePhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+            </div>
+          </div>
+
+          <div class="scan-fallback-card">
+            <form id="formManualJan" class="jan-input-row">
+              <input id="inputManualJan" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="13"
+                     placeholder="JAN番号を手入力（8桁/13桁）" autocomplete="off" />
+              <button class="btn-primary" type="submit">照合</button>
+            </form>
+            <div class="fallback-actions">
+              <label class="btn-secondary" for="inputBoxFrontOcr">箱正面を撮って文字検索</label>
+              <input id="inputBoxFrontOcr" type="file" accept="image/*" capture="environment" class="hidden" />
+              <button id="btnManualNoJan" class="btn-secondary" type="button">JANなしで登録</button>
+            </div>
+            <div id="demoQuickScanBar" class="demo-scan-bar">
+              <p class="mini-label">デモ用ワンタップ擬似スキャン（連続同一JAN・別JAN・ランダム食玩・未登録）</p>
+              <div class="demo-scan-chips">
+                <button type="button" class="chip-scan" data-jan="4573102657008">スコープドッグ</button>
+                <button type="button" class="chip-scan" data-jan="4573102618238">BD2号機 EXAM</button>
+                <button type="button" class="chip-scan" data-jan="4543112778833">BD2号機 Ωカラー</button>
+                <button type="button" class="chip-scan" data-jan="4570117925924">GフレームFA 09(食玩)</button>
+                <button type="button" class="chip-scan" data-jan="4900000000004">未登録JANテスト</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 同一画面クイック確認・登録カード -->
+          <div id="scanResultCard" class="quick-register-card hidden">
+            <div class="qr-header">
+              <span id="qrMatchBadge" class="badge">照合結果</span>
+              <span id="qrApiState" class="api-pill"></span>
+            </div>
+            <div id="qrCandidateList" class="hidden"></div>
+            <div class="qr-body">
+              <div id="qrImageWrap" class="qr-thumb"></div>
+              <div class="qr-fields">
+                <label class="field-label">商品名</label>
+                <input id="qrName" type="text" placeholder="商品名を入力" />
+                <div class="qr-row-2">
+                  <div>
+                    <label class="field-label">区分・棚</label>
+                    <select id="qrGrade">
+                      <option value="HG">HG</option>
+                      <option value="MG">MG</option>
+                      <option value="RG">RG</option>
+                      <option value="食玩">食玩</option>
+                      <option value="その他">その他</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">状態</label>
+                    <select id="qrStatus">
+                      <option value="unbuilt">未組立</option>
+                      <option value="building">制作中</option>
+                      <option value="no_build">組立なし</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="qrShokuganRow" class="shokugan-row hidden">
+                  <label class="checkbox-inline">
+                    <input id="qrBlindUnknown" type="checkbox" checked />
+                    <span>未開封（中身未確認）として登録</span>
+                  </label>
+                  <input id="qrShokuganContent" type="text" class="hidden" placeholder="中身名（例：アーマーセット）" />
+                </div>
+                <div class="qr-qty-row">
+                  <label class="field-label" style="margin:0">追加数</label>
+                  <div class="qty-stepper">
+                    <button id="btnQrQtyMinus" type="button">−</button>
+                    <span id="qrQtyVal">1</span>
+                    <button id="btnQrQtyPlus" type="button">＋</button>
+                  </div>
+                  <label class="btn-mini-photo" for="inputQrUserPhoto">箱写真撮影</label>
+                  <input id="inputQrUserPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+                </div>
+              </div>
+            </div>
+            <p id="qrSourceLinkWrap" class="source-note hidden"></p>
+            <div class="qr-footer">
+              <button id="btnQrCancel" class="btn-secondary" type="button">クリア</button>
+              <button id="btnQrAddOneMore" class="btn-accent hidden" type="button">＋1箱追加</button>
+              <button id="btnQrSubmit" class="btn-primary" type="button">棚に登録して次へ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② 箱画面（初期画面）：木製模型店ラック -->
+      <section id="view-box" class="tab-view" aria-label="模型店の棚">
+        <div class="shelf-summary-bar">
+          <div id="shelfStats" class="shelf-stats"></div>
+          <div class="shelf-filter-pills" role="group" aria-label="表示切替">
+            <button type="button" class="pill active" data-filter="all">すべて</button>
+            <button type="button" class="pill" data-filter="building">制作中</button>
+            <button type="button" class="pill" data-filter="unbuilt">未組立</button>
+            <button type="button" class="pill" data-filter="no_build">組立なし</button>
+          </div>
+        </div>
+        <div id="woodRackContainer" class="wood-rack"></div>
+        <footer id="yahooCreditFooter" class="yahoo-credit hidden">
+          <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener noreferrer">Web Services by Yahoo! JAPAN</a>
+        </footer>
+      </section>
+
+      <!-- ③ 雑誌画面：完成品1体＝雑誌1冊 -->
+      <section id="view-magazine" class="tab-view hidden" aria-label="完成品雑誌">
+        <div class="mag-toolbar">
+          <div>
+            <h1 class="mag-section-title">完成品アーカイブ</h1>
+            <p class="mag-section-sub">1作品＝1冊の専属誌面（組立なし食玩は除外）</p>
+          </div>
+          <button id="btnAddNoBoxWork" class="btn-primary" type="button">＋ 完成品を追加</button>
+        </div>
+        <div id="magazineGrid" class="magazine-grid"></div>
+      </section>
+    </main>
+
+    <!-- 下部タブ：左から必ず「スキャン」「箱」「雑誌」 -->
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-tab" data-tab="scan" type="button">
+        <span class="nav-icon-wrap">
+          <img id="iconScanOff" class="nav-icon icon-off" alt="" />
+          <img id="iconScanOn" class="nav-icon icon-on" alt="" />
+        </span>
+        <span class="nav-label">スキャン</span>
+      </button>
+      <button class="nav-tab active" data-tab="box" type="button" aria-current="page">
+        <span class="nav-icon-wrap">
+          <img id="iconBoxOff" class="nav-icon icon-off" alt="" />
+          <img id="iconBoxOn" class="nav-icon icon-on" alt="" />
+        </span>
+        <span class="nav-label">箱</span>
+      </button>
+      <button class="nav-tab" data-tab="magazine" type="button">
+        <span class="nav-icon-wrap">
+          <img id="iconMagOff" class="nav-icon icon-off" alt="" />
+          <img id="iconMagOn" class="nav-icon icon-on" alt="" />
+        </span>
+        <span class="nav-label">雑誌</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 汎用モーダル -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Undo付きトースト -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button id="btnToastUndo" class="toast-undo hidden" type="button">元に戻す</button>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * 1. 独立画像素材ジェネレータ（HTML Canvas -> 独立DataURL PNG/JPEG）
+     *    木目背板・透過影付き棚板・支柱・真鍮鋲付き棚札・紙肌・3タブ通常/選択アイコン
+     *    およびデモ用側面箱5種・デモ用完成見本2種を個別に生成して分離描画
+     * ========================================================================= */
+    function buildProceduralAssets() {
+      const assets = {};
+
+      // (1) 白木背板木目 (256x256)
+      {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#e2cfa9'; ctx.fillRect(0, 0, 256, 256);
+        for (let x = 0; x < 256; x += 2) {
+          const v = Math.sin(x * 0.08) * 8 + Math.sin(x * 0.23) * 4;
+          ctx.fillStyle = `rgba(145, 108, 66, ${0.06 + Math.abs(v) * 0.008})`;
+          ctx.fillRect(x, 0, 2, 256);
+        }
+        // 縦の板目継ぎ目
+        ctx.strokeStyle = 'rgba(110, 78, 44, 0.25)'; ctx.lineWidth = 1;
+        [64, 128, 192].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke(); });
+        assets.woodBack = c.toDataURL('image/png');
+      }
+
+      // (2) 透過影付き白木棚板 (512x56)
+      {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 56;
+        const ctx = c.getContext('2d');
+        // 下側透過ドロップシャドウ
+        const sh = ctx.createLinearGradient(0, 26, 0, 56);
+        sh.addColorStop(0, 'rgba(38, 22, 8, 0.45)');
+        sh.addColorStop(0.45, 'rgba(38, 22, 8, 0.16)');
+        sh.addColorStop(1, 'rgba(38, 22, 8, 0)');
+        ctx.fillStyle = sh; ctx.fillRect(0, 26, 512, 30);
+        // 棚板天面ハイライト
+        const topG = ctx.createLinearGradient(0, 0, 0, 12);
+        topG.addColorStop(0, '#f3e5c8'); topG.addColorStop(1, '#dfc69a');
+        ctx.fillStyle = topG; ctx.fillRect(0, 0, 512, 12);
+        // 棚板正面木口
+        const frontG = ctx.createLinearGradient(0, 12, 0, 28);
+        frontG.addColorStop(0, '#d2b27f'); frontG.addColorStop(0.5, '#c29f6a'); frontG.addColorStop(1, '#a9834e');
+        ctx.fillStyle = frontG; ctx.fillRect(0, 12, 512, 16);
+        // 横木目ライン
+        ctx.strokeStyle = 'rgba(115, 78, 38, 0.22)'; ctx.lineWidth = 1;
+        for (let y = 14; y < 27; y += 3) {
+          ctx.beginPath(); ctx.moveTo(0, y);
+          ctx.bezierCurveTo(170, y - 1.5, 340, y + 1.5, 512, y); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(0, 11, 512, 1.5);
+        assets.shelfPlank = c.toDataURL('image/png');
+      }
+
+      // (3) 左右支柱 (24x256)
+      {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 256;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 24, 0);
+        g.addColorStop(0, '#8d6840'); g.addColorStop(0.35, '#c8a878'); g.addColorStop(0.75, '#b6915c'); g.addColorStop(1, '#7a5732');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 24, 256);
+        assets.shelfPillar = c.toDataURL('image/png');
+      }
+
+      // (4) 真鍮鋲付き棚札プレート (220x56)
+      {
+        const c = document.createElement('canvas'); c.width = 220; c.height = 56;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(35, 22, 10, 0.28)';
+        ctx.fillRect(4, 6, 214, 48);
+        ctx.fillStyle = '#fbf7ee'; ctx.strokeStyle = '#7c5d3c'; ctx.lineWidth = 3;
+        ctx.fillRect(2, 2, 212, 48); ctx.strokeRect(2, 2, 212, 48);
+        ctx.strokeStyle = '#d8c5a3'; ctx.lineWidth = 1; ctx.strokeRect(7, 7, 202, 38);
+        // 左右の真鍮鋲
+        [18, 198].forEach(cx => {
+          const rg = ctx.createRadialGradient(cx - 1.5, 24.5, 1, cx, 26, 6);
+          rg.addColorStop(0, '#fff2c2'); rg.addColorStop(0.55, '#c6923a'); rg.addColorStop(1, '#6b4816');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, 26, 5.5, 0, Math.PI * 2); ctx.fill();
+        });
+        assets.labelPlate = c.toDataURL('image/png');
+      }
+
+      // (5) 雑誌本文用 紙肌テクスチャ (128x128)
+      {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#f6f3ec'; ctx.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 650; i++) {
+          const x = (i * 47) % 128, y = (i * 83) % 128;
+          ctx.fillStyle = i % 2 ? 'rgba(130,115,95,0.05)' : 'rgba(255,255,255,0.28)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        assets.paperTex = c.toDataURL('image/png');
+      }
+
+      // (6) 下部タブ用 独立PNGアイコン（通常・選択 × 3）
+      function makeTabIcon(kind, active) {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const ctx = c.getContext('2d');
+        const main = active ? '#c44424' : '#706254';
+        const accent = active ? '#e89836' : '#9b8d7e';
+        ctx.strokeStyle = main; ctx.fillStyle = main; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+        if (kind === 'scan') {
+          // 四隅のファインダー＋バーコード＋レーザー線
+          [[10,20,10,10,20,10],[44,10,54,10,54,20],[10,44,10,54,20,54],[44,54,54,54,54,44]].forEach(p => {
+            ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(p[2],p[3]); ctx.lineTo(p[4],p[5]); ctx.stroke();
+          });
+          [19,25,31,37,43].forEach((x, i) => {
+            ctx.fillRect(x, 19, i % 2 === 0 ? 3.5 : 2, 26);
+          });
+          ctx.strokeStyle = accent; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(12, 32); ctx.lineTo(52, 32); ctx.stroke();
+        } else if (kind === 'box') {
+          // 積まれた2つのプラモ箱＋棚板
+          ctx.strokeRect(14, 12, 36, 15);
+          ctx.strokeRect(10, 31, 44, 17);
+          ctx.fillStyle = accent; ctx.fillRect(19, 17, 16, 5);
+          ctx.fillStyle = main; ctx.fillRect(16, 37, 24, 5);
+          ctx.fillRect(7, 53, 50, 4.5);
+        } else {
+          // 雑誌表紙アイコン
+          ctx.strokeRect(14, 9, 36, 46);
+          ctx.beginPath(); ctx.moveTo(21, 9); ctx.lineTo(21, 55); ctx.stroke();
+          ctx.fillStyle = accent; ctx.fillRect(26, 15, 18, 7);
+          ctx.strokeStyle = main; ctx.lineWidth = 3; ctx.strokeRect(26, 26, 18, 15);
+          ctx.fillStyle = main; ctx.fillRect(26, 45, 14, 3.5);
+        }
+        return c.toDataURL('image/png');
+      }
+      assets.iconScanOff = makeTabIcon('scan', false);
+      assets.iconScanOn = makeTabIcon('scan', true);
+      assets.iconBoxOff = makeTabIcon('box', false);
+      assets.iconBoxOn = makeTabIcon('box', true);
+      assets.iconMagOff = makeTabIcon('mag', false);
+      assets.iconMagOn = makeTabIcon('mag', true);
+
+      // (7) デモ用 横長側面箱画像 (640x148)
+      function makeDemoBoxSide({ grade, sub, title, jan, bandColor, bgLight, darkTheme }) {
+        const c = document.createElement('canvas'); c.width = 640; c.height = 148;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = darkTheme ? '#1e222c' : (bgLight || '#f5f2eb');
+        ctx.fillRect(0, 0, 640, 148);
+        // 左グレード帯
+        ctx.fillStyle = bandColor; ctx.fillRect(0, 0, 96, 148);
+        ctx.fillStyle = '#fff'; ctx.font = '900 32px -apple-system, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(grade, 48, 74);
+        // 右側アクセントブロック
+        ctx.fillStyle = bandColor; ctx.fillRect(524, 0, 116, 148);
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+        ctx.strokeRect(544, 24, 76, 72);
+        ctx.fillStyle = '#fff'; ctx.font = '800 13px -apple-system, sans-serif';
+        ctx.fillText('DEMO BOX', 582, 118);
+        // 中央テキスト（はみ出し防止）
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = darkTheme ? '#c5b898' : bandColor;
+        ctx.font = '800 16px -apple-system, sans-serif';
+        ctx.fillText(sub, 114, 38, 396);
+        ctx.fillStyle = darkTheme ? '#ffffff' : '#1b1815';
+        ctx.font = '900 28px -apple-system, sans-serif';
+        ctx.fillText(title, 114, 82, 396);
+        ctx.fillStyle = darkTheme ? '#9ca3af' : '#6b6258';
+        ctx.font = '700 16px monospace';
+        ctx.fillText(`JAN ${jan}`, 114, 122, 396);
+        // 箱エッジ線
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(0, 0, 640, 3);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 145, 640, 3);
+        return c.toDataURL('image/jpeg', 0.88);
+      }
+
+      assets.boxScopedog = makeDemoBoxSide({ grade: 'HG', sub: '装甲騎兵ボトムズ / BANDAI SPIRITS', title: 'HG スコープドッグ', jan: '4573102657008', bandColor: '#3f5a36' });
+      assets.boxBd2Exam = makeDemoBoxSide({ grade: 'HG', sub: 'THE BLUE DESTINY / 1/144', title: 'HGUC ブルーディスティニー2号機 EXAM', jan: '4573102618238', bandColor: '#1f4e96' });
+      assets.boxBd2Omega = makeDemoBoxSide({ grade: 'HG', sub: '限定バリエーション / 1/144', title: 'HG ブルーディスティニー2号機 Ωカラー', jan: '4543112778833', bandColor: '#8d2432' });
+      assets.boxDeathscythe = makeDemoBoxSide({ grade: 'MG', sub: '新機動戦記ガンダムW EW / 1/100', title: 'MG ガンダムデスサイズヘル EW', jan: '4573102615886', bandColor: '#2c3348', darkTheme: true });
+      assets.boxGframe = makeDemoBoxSide({ grade: '食玩', sub: 'ランダム食玩（共通JAN）', title: '機動戦士ガンダム GフレームFA 09', jan: '4570117925924', bandColor: '#c45b14' });
+
+      // (8) デモ用完成見本写真（オリジナルイラスト生成・市販写真不使用）
+      function makeDemoPhoto(type) {
+        const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+        const ctx = c.getContext('2d');
+        if (type === 'scopedog') {
+          const bg = ctx.createRadialGradient(300, 340, 40, 300, 400, 460);
+          bg.addColorStop(0, '#3e4334'); bg.addColorStop(1, '#141712');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 800);
+          ctx.fillStyle = '#24271e'; ctx.fillRect(0, 610, 600, 190);
+          // スコープドッグ風シルエット（筆塗り・ウェザリング表現）
+          ctx.fillStyle = '#586b42'; ctx.strokeStyle = '#1d2417'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(300, 265, 68, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2d3624'; ctx.fillRect(228, 252, 144, 46); ctx.strokeRect(228, 252, 144, 46);
+          // ターレットレンズ（赤メインレンズ発光）
+          const glow = ctx.createRadialGradient(300, 275, 4, 300, 275, 34);
+          glow.addColorStop(0, '#ff6448'); glow.addColorStop(0.5, '#d92818'); glow.addColorStop(1, 'rgba(217,40,24,0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(300, 275, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ff4430'; ctx.beginPath(); ctx.arc(300, 275, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#52c484'; ctx.beginPath(); ctx.arc(254, 275, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f2b830'; ctx.beginPath(); ctx.arc(346, 275, 9, 0, Math.PI * 2); ctx.fill();
+          // 胴体・肩・脚
+          ctx.fillStyle = '#5d7146'; ctx.fillRect(216, 304, 168, 138); ctx.strokeRect(216, 304, 168, 138);
+          ctx.fillStyle = '#53653e';
+          ctx.beginPath(); ctx.arc(174, 342, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(426, 342, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#b4a57c';
+          ctx.fillRect(142, 386, 58, 128); ctx.strokeRect(142, 386, 58, 128);
+          ctx.fillRect(400, 386, 58, 128); ctx.strokeRect(400, 386, 58, 128);
+          ctx.fillStyle = '#4e5f3a';
+          ctx.fillRect(218, 452, 70, 180); ctx.strokeRect(218, 452, 70, 180);
+          ctx.fillRect(312, 452, 70, 180); ctx.strokeRect(312, 452, 70, 180);
+          // 金属チッピング点
+          for (let i = 0; i < 60; i++) {
+            ctx.fillStyle = i % 3 === 0 ? '#a85a32' : 'rgba(220,225,210,0.45)';
+            ctx.fillRect(160 + (i * 53) % 280, 260 + (i * 71) % 340, 3, 3);
+          }
+        } else {
+          const bg = ctx.createRadialGradient(300, 320, 40, 300, 400, 460);
+          bg.addColorStop(0, '#22385c'); bg.addColorStop(1, '#0d1320');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 800);
+          ctx.fillStyle = '#121b2c'; ctx.fillRect(0, 615, 600, 185);
+          // ブルーディスティニー2号機風（青ボディ＋赤い肩＋EXAM発光バイザー）
+          ctx.strokeStyle = '#0e1726'; ctx.lineWidth = 4;
+          // 赤い両肩（ニムバス仕様）
+          ctx.fillStyle = '#c82b2b';
+          ctx.fillRect(136, 290, 96, 78); ctx.strokeRect(136, 290, 96, 78);
+          ctx.fillRect(368, 290, 96, 78); ctx.strokeRect(368, 290, 96, 78);
+          // 青い胴体・頭部・脚
+          ctx.fillStyle = '#255da8';
+          ctx.fillRect(226, 298, 148, 134); ctx.strokeRect(226, 298, 148, 134);
+          ctx.fillStyle = '#3172c7';
+          ctx.fillRect(258, 218, 84, 74); ctx.strokeRect(258, 218, 84, 74);
+          // Vアンテナ
+          ctx.strokeStyle = '#eef4ff'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(300, 236); ctx.lineTo(234, 194); ctx.moveTo(300, 236); ctx.lineTo(366, 194); ctx.stroke();
+          // EXAM発光ツインアイ
+          ctx.fillStyle = '#151a26'; ctx.fillRect(268, 246, 64, 20);
+          ctx.fillStyle = '#ff3838'; ctx.fillRect(274, 251, 20, 9); ctx.fillRect(306, 251, 20, 9);
+          // 胸部ダクト＆コクピット
+          ctx.fillStyle = '#e8b931'; ctx.fillRect(244, 326, 36, 24); ctx.fillRect(320, 326, 36, 24);
+          ctx.fillStyle = '#c82b2b'; ctx.fillRect(288, 324, 24, 62);
+          // 腕・脚・シールド
+          ctx.strokeStyle = '#0e1726'; ctx.lineWidth = 4;
+          ctx.fillStyle = '#3674c4';
+          ctx.fillRect(156, 368, 52, 126); ctx.strokeRect(156, 368, 52, 126);
+          ctx.fillRect(392, 368, 52, 126); ctx.strokeRect(392, 368, 52, 126);
+          ctx.fillRect(224, 446, 66, 184); ctx.strokeRect(224, 446, 66, 184);
+          ctx.fillRect(310, 446, 66, 184); ctx.strokeRect(310, 446, 66, 184);
+          ctx.fillStyle = '#1d498a'; ctx.strokeStyle = '#e2ecff'; ctx.lineWidth = 5;
+          ctx.fillRect(398, 378, 80, 176); ctx.strokeRect(398, 378, 80, 176);
+        }
+        return c.toDataURL('image/jpeg', 0.88);
+      }
+
+      assets.photoScopedog = makeDemoPhoto('scopedog');
+      assets.photoBd2 = makeDemoPhoto('bd2');
+      return assets;
+    }
+
+    const ASSETS = buildProceduralAssets();
+
+    // CSS変数およびタブアイコンへ独立素材を適用
+    (function applyAssetsToDom() {
+      const root = document.documentElement.style;
+      root.setProperty('--asset-wood-back', `url("${ASSETS.woodBack}")`);
+      root.setProperty('--asset-shelf-plank', `url("${ASSETS.shelfPlank}")`);
+      root.setProperty('--asset-shelf-pillar', `url("${ASSETS.shelfPillar}")`);
+      root.setProperty('--asset-label-plate', `url("${ASSETS.labelPlate}")`);
+      root.setProperty('--asset-paper-tex', `url("${ASSETS.paperTex}")`);
+      document.getElementById('iconScanOff').src = ASSETS.iconScanOff;
+      document.getElementById('iconScanOn').src = ASSETS.iconScanOn;
+      document.getElementById('iconBoxOff').src = ASSETS.iconBoxOff;
+      document.getElementById('iconBoxOn').src = ASSETS.iconBoxOn;
+      document.getElementById('iconMagOff').src = ASSETS.iconMagOff;
+      document.getElementById('iconMagOn').src = ASSETS.iconMagOn;
+    })();
+
+    /* =========================================================================
+     * 2. データモデル・IndexedDB永続化（personal / demo 完全分離）
+     * ========================================================================= */
+    const DB_NAME = 'HakoToSakuhinPreviewDB_v1';
+    const DB_VERSION = 1;
+    const SETTINGS_KEY = 'hako_sakuhin_settings_v1';
+
+    const DEMO_CATALOG = {
+      '4573102657008': {
+        jan: '4573102657008', name: 'HG スコープドッグ', maker: 'BANDAI SPIRITS',
+        grade: 'HG', series: '装甲騎兵ボトムズ', priceText: '2,750円（税込）',
+        isBlindBox: false, externalImageUrl: ASSETS.boxScopedog, externalImageVerified: true,
+        sourceUrl: 'https://www.amiami.jp/top/detail/detail?gcode=TOY-RBT-7332-R',
+        kitSummary: '『装甲騎兵ボトムズ』よりスコープドッグをHG化。ローラーダッシュ再現機構と肉厚成形パーツを採用。',
+        mechaSummary: 'ギルガメス軍の主力アーマードトルーパー（ATM-09-ST）。汎用性と整備性に優れ、百年戦争で多数が量産された。'
+      },
+      '4573102618238': {
+        jan: '4573102618238', name: 'HGUC 1/144 ブルーディスティニー2号機 "EXAM"', maker: 'BANDAI SPIRITS',
+        grade: 'HG', series: '機動戦士ガンダム外伝 THE BLUE DESTINY', priceText: '1,760円（税込）',
+        isBlindBox: false, externalImageUrl: ASSETS.boxBd2Exam, externalImageVerified: true,
+        sourceUrl: 'https://www.1999.co.jp/10487437',
+        kitSummary: '最新HGフォーマットで立体化。連邦軍仕様（青肩）とニムバス機（赤肩）を選択式で再現、EXAM発動ツインアイ付属。',
+        mechaSummary: 'RX-79BD-2。EXAMシステムを搭載した試作モビルスーツの2号機。ジオン公国軍のニムバス・シュターゼンにより強奪された。'
+      },
+      '4543112778833': {
+        jan: '4543112778833', name: 'HG 1/144 ブルーディスティニー2号機 Ω(オメガ)カラー', maker: 'バンダイ',
+        grade: 'HG', series: '機動戦士ガンダム外伝（限定バリエーション）', priceText: '確認中',
+        isBlindBox: false, externalImageUrl: ASSETS.boxBd2Omega, externalImageVerified: true,
+        sourceUrl: 'https://www.chibakan-tougane.net/plastic-model-purchase/',
+        kitSummary: '通常版EXAM（JAN: 4573102618238）とはJAN・成形仕様が異なる別製品。',
+        mechaSummary: ''
+      },
+      '4573102615886': {
+        jan: '4573102615886', name: 'MG 1/100 ガンダムデスサイズヘル EW', maker: 'BANDAI SPIRITS',
+        grade: 'MG', series: '新機動戦記ガンダムW Endless Waltz', priceText: '5,390円（税込）',
+        isBlindBox: false, externalImageUrl: ASSETS.boxDeathscythe, externalImageVerified: true,
+        sourceUrl: 'https://www.1999.co.jp/10134313',
+        kitSummary: 'カトキハジメ氏デザインによるEW版。アクティブクロークの展開ギミックを搭載。',
+        mechaSummary: 'XXXG-01D2。デュオ・マックスウェルが搭乗する隠密・近接戦闘特化型モビルスーツ。'
+      },
+      '4570117925924': {
+        jan: '4570117925924', name: '機動戦士ガンダム GフレームFA 09', maker: 'バンダイ キャンディ',
+        grade: '食玩', series: 'GフレームFA', priceText: 'ランダム食玩',
+        isBlindBox: true, externalImageUrl: ASSETS.boxGframe, externalImageVerified: true,
+        sourceUrl: 'https://store.shopping.yahoo.co.jp/soukai/4570117925924.html',
+        kitSummary: 'ランダム封入食玩（単品共通JAN: 4570117925924）。未開封時は中身判別不可。',
+        mechaSummary: 'フレームにアーマーを装着して完成するハイスペック可動食玩シリーズ第9弾。'
+      }
+    };
+
+    class StoreDB {
+      constructor() { this.mem = { products: [], items: [], magazines: [] }; this.useMem = false; }
+      async open() {
+        if (this.db || this.useMem) return this.db;
+        try {
+          return await new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('products')) db.createObjectStore('products', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('magazines')) db.createObjectStore('magazines', { keyPath: 'id' });
+            };
+            req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+            req.onerror = () => reject(req.error);
+          });
+        } catch {
+          this.useMem = true;
+          return null;
+        }
+      }
+      async getAll(storeName) {
+        await this.open();
+        if (this.useMem) return [...this.mem[storeName]];
+        return new Promise((res, rej) => {
+          const req = this.db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      }
+      async put(storeName, obj) {
+        await this.open();
+        if (this.useMem) {
+          const idx = this.mem[storeName].findIndex(x => x.id === obj.id);
+          if (idx >= 0) this.mem[storeName][idx] = obj; else this.mem[storeName].push(obj);
+          return obj;
+        }
+        return new Promise((res, rej) => {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(obj);
+          tx.oncomplete = () => res(obj);
+          tx.onerror = () => rej(tx.error);
+        });
+      }
+      async del(storeName, id) {
+        await this.open();
+        if (this.useMem) {
+          this.mem[storeName] = this.mem[storeName].filter(x => x.id !== id);
+          return;
+        }
+        return new Promise((res, rej) => {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(id);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+      }
+    }
+
+    const db = new StoreDB();
+
+    const state = {
+      tab: 'box',          // 初期画面は必ず「箱」
+      workspace: 'demo',   // 起動直後に棚と雑誌2冊を比較体験可能（自分の棚とは完全分離）
+      shelfFilter: 'all',
+      products: [],
+      items: [],
+      magazines: [],
+      settings: loadSettings(),
+      cameraStream: null,
+      scanLoopActive: false,
+      lastDetectedJan: null,
+      lastDetectedAt: 0,
+      pendingScan: null,
+      undoAction: null,
+      toastTimer: null
+    };
+
+    function loadSettings() {
+      try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveSettings(next) {
+      state.settings = { ...state.settings, ...next };
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch {}
+      updateYahooCreditVisibility();
+    }
+    function uuid() {
+      return (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // 画像圧縮（長辺1200px, JPEG 0.82）
+    async function compressImageFile(file, maxSide = 1200, quality = 0.82) {
+      const dataUrl = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(file);
+      });
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error('画像読込失敗'));
+        i.src = dataUrl;
+      });
+      let { width, height } = img;
+      if (Math.max(width, height) > maxSide) {
+        const scale = maxSide / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const c = document.createElement('canvas'); c.width = width; c.height = height;
+      c.getContext('2d').drawImage(img, 0, 0, width, height);
+      return c.toDataURL('image/jpeg', quality);
+    }
+
+    // EAN-13 / EAN-8 チェックディジット検証
+    function validateJan(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length !== 13 && digits.length !== 8) return { valid: false, digits };
+      const arr = digits.split('').map(Number);
+      const check = arr.pop();
+      let sum = 0;
+      arr.reverse().forEach((n, idx) => { sum += n * (idx % 2 === 0 ? 3 : 1); });
+      const expected = (10 - (sum % 10)) % 10;
+      return { valid: expected === check, digits };
+    }
+
+    function inferGrade(name = '') {
+      if (/\bMG\b|マスターグレード/i.test(name)) return 'MG';
+      if (/\bRG\b|リアルグレード/i.test(name)) return 'RG';
+      if (/\bHG|HGUC/i.test(name)) return 'HG';
+      if (/食玩|Gフレーム|キャンディ|ウエハース/i.test(name)) return '食玩';
+      return 'その他';
+    }
+
+    // デモ初期データ（workspace='demo'に完全隔離）
+    async function ensureDemoSeeded(forceReset = false) {
+      const allItems = await db.getAll('items');
+      const allMags = await db.getAll('magazines');
+      const demoItems = allItems.filter(x => x.workspace === 'demo');
+      const demoMags = allMags.filter(x => x.workspace === 'demo');
+      if (!forceReset && (demoItems.length > 0 || demoMags.length > 0)) return;
+
+      for (const it of demoItems) await db.del('items', it.id);
+      for (const mg of demoMags) await db.del('magazines', mg.id);
+
+      for (const p of Object.values(DEMO_CATALOG)) {
+        await db.put('products', { id: `prod-jan-${p.jan}`, ...p });
+      }
+
+      const now = new Date().toISOString();
+      const seedItems = [
+        { id: 'demo-item-wip', workspace: 'demo', productId: 'prod-jan-4573102615886', customName: 'MG 1/100 ガンダムデスサイズヘル EW', grade: 'MG', status: 'building', quantity: 1, location: '塗装ブース横', shokuganContent: null, userBoxPhotoDataUrl: null, createdAt: now },
+        { id: 'demo-item-sd', workspace: 'demo', productId: 'prod-jan-4573102657008', customName: 'HG スコープドッグ', grade: 'HG', status: 'unbuilt', quantity: 2, location: '書斎ラック上段', shokuganContent: null, userBoxPhotoDataUrl: null, createdAt: now },
+        { id: 'demo-item-bd2e', workspace: 'demo', productId: 'prod-jan-4573102618238', customName: 'HGUC 1/144 ブルーディスティニー2号機 "EXAM"', grade: 'HG', status: 'unbuilt', quantity: 1, location: '書斎ラック中段', shokuganContent: null, userBoxPhotoDataUrl: null, createdAt: now },
+        { id: 'demo-item-bd2o', workspace: 'demo', productId: 'prod-jan-4543112778833', customName: 'HG 1/144 ブルーディスティニー2号機 Ω(オメガ)カラー', grade: 'HG', status: 'unbuilt', quantity: 1, location: '書斎ラック中段', shokuganContent: null, userBoxPhotoDataUrl: null, createdAt: now },
+        { id: 'demo-item-gf-unk', workspace: 'demo', productId: 'prod-jan-4570117925924', customName: '機動戦士ガンダム GフレームFA 09', grade: '食玩', status: 'unbuilt', quantity: 2, location: '食玩コンテナA', shokuganContent: null, userBoxPhotoDataUrl: null, createdAt: now },
+        { id: 'demo-item-gf-open', workspace: 'demo', productId: 'prod-jan-4570117925924', customName: '機動戦士ガンダム GフレームFA 09', grade: '食玩', status: 'no_build', quantity: 1, location: 'コレクションケース', shokuganContent: '開封済み：アーマーセット', userBoxPhotoDataUrl: null, createdAt: now }
+      ];
+      for (const it of seedItems) await db.put('items', it);
+
+      const seedMags = [
+        {
+          id: 'demo-mag-1', workspace: 'demo', issueNo: '01', linkedItemId: null,
+          magazineTitle: 'スコープドッグ',
+          featureHeadline: '筆塗りで魅せる装甲',
+          coverLines: ['水性塗料の重ね塗りで出す鋳造感', 'レンズ改修と雨垂れウェザリング記録'],
+          coverPhotoDataUrl: ASSETS.photoScopedog,
+          coverCrop: { x: 50, y: 36 },
+          galleryPhotos: [],
+          buildMemoRaw: '昔作った箱なし完成品。合わせ目を処理したあと、オリーブドラブ系を筆で3回ほど薄く重ね塗りした。足回りはドライブラシで泥汚れを軽く入れている。',
+          kitInfo: { text: DEMO_CATALOG['4573102657008'].kitSummary, sourceUrl: DEMO_CATALOG['4573102657008'].sourceUrl, verified: true },
+          mechaInfo: { mode: 'mecha', text: DEMO_CATALOG['4573102657008'].mechaSummary, sourceUrl: DEMO_CATALOG['4573102657008'].sourceUrl, verified: true },
+          completedAt: '2026-10-18'
+        },
+        {
+          id: 'demo-mag-2', workspace: 'demo', issueNo: '02', linkedItemId: 'demo-item-bd2e',
+          magazineTitle: 'ブルーディスティニー2号機',
+          featureHeadline: '紅き肩とEXAM発動の記録',
+          coverLines: ['ニムバス強奪機仕様で組む宇宙用バックパック', 'ツインアイ発光演出の仕上げメモ'],
+          coverPhotoDataUrl: ASSETS.photoBd2,
+          coverCrop: { x: 50, y: 34 },
+          galleryPhotos: [],
+          buildMemoRaw: '肩アーマーはニムバス仕様の赤を選択。ツインアイはEXAM発動状態のシールを使用。ゲート処理とスミ入れ後につや消しトップコート。',
+          kitInfo: { text: DEMO_CATALOG['4573102618238'].kitSummary, sourceUrl: DEMO_CATALOG['4573102618238'].sourceUrl, verified: true },
+          mechaInfo: { mode: 'mecha', text: DEMO_CATALOG['4573102618238'].mechaSummary, sourceUrl: DEMO_CATALOG['4573102618238'].sourceUrl, verified: true },
+          completedAt: '2026-11-29'
+        }
+      ];
+      for (const mg of seedMags) await db.put('magazines', mg);
+    }
+
+    async function reloadAllData() {
+      state.products = await db.getAll('products');
+      const allItems = await db.getAll('items');
+      const allMags = await db.getAll('magazines');
+      state.items = allItems.filter(x => x.workspace === state.workspace);
+      state.magazines = allMags.filter(x => x.workspace === state.workspace).sort((a,b) => (a.issueNo > b.issueNo ? -1 : 1));
+      renderAll();
+    }
+
+    /* =========================================================================
+     * 3. スキャン・JAN照合・重複ロック・手入力/OCRフォールバック
+     * ========================================================================= */
+    async function lookupByJan(jan) {
+      const localProd = state.products.find(p => p.jan === jan);
+      if (localProd) {
+        return { source: 'local', apiConnected: Boolean(state.settings.proxyUrl), candidates: [localProd] };
+      }
+      if (state.workspace === 'demo' && DEMO_CATALOG[jan]) {
+        return { source: 'demo_mock', apiConnected: false, candidates: [{ id: `prod-jan-${jan}`, ...DEMO_CATALOG[jan] }] };
+      }
+      if (state.settings.proxyUrl) {
+        try {
+          const url = `${state.settings.proxyUrl.replace(/\/$/, '')}/api/yahoo/search?jan_code=${encodeURIComponent(jan)}`;
+          const res = await fetch(url, { method: 'GET', mode: 'cors' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const hits = (data.hits || []).map(h => ({
+            id: `prod-jan-${jan}`, jan, name: h.name,
+            maker: h.brand?.name || 'メーカー未記載',
+            grade: inferGrade(h.name), series: '',
+            priceText: h.price ? `${Number(h.price).toLocaleString()}円（参考）` : '',
+            isBlindBox: /食玩|Gフレーム|アンサンブル|ランダム|ブラインド/i.test(h.name),
+            externalImageUrl: h.image?.medium || null,
+            externalImageVerified: false,
+            sourceUrl: h.url || null
+          }));
+          return { source: 'yahoo_api', apiConnected: true, candidates: hits };
+        } catch (err) {
+          return { source: 'api_error', apiConnected: true, error: err.message, candidates: [] };
+        }
+      }
+      return { source: 'not_connected', apiConnected: false, candidates: [] };
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('cameraVideo');
+      const statusEl = document.getElementById('cameraStatusText');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'カメラAPI非対応環境：下の静止画読取・手入力・デモチップで操作できます';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        video.srcObject = stream;
+        await video.play();
+        const track = stream.getVideoTracks()[0];
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        const torchBtn = document.getElementById('btnTorch');
+        if (caps.torch) {
+          torchBtn.classList.remove('hidden');
+          let torchOn = false;
+          torchBtn.onclick = async () => {
+            torchOn = !torchOn;
+            await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+            torchBtn.textContent = torchOn ? 'ライト消灯' : 'ライト';
+          };
+        }
+        statusEl.textContent = 'スキャン中…（同一バーコードの自動二重登録はブロックされます）';
+        state.scanLoopActive = true;
+        runDecodeLoop(video);
+      } catch {
+        statusEl.textContent = 'カメラ利用不可：静止画読取・JAN手入力・デモチップでそのまま登録できます';
+      }
+    }
+
+    function stopCamera() {
+      state.scanLoopActive = false;
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+    }
+
+    async function getBarcodeReader() {
+      if ('BarcodeDetector' in window) {
+        try {
+          const fmts = await window.BarcodeDetector.getSupportedFormats();
+          if (fmts.includes('ean_13')) {
+            const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] });
+            return async (src) => (await det.detect(src))[0]?.rawValue || null;
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    async function runDecodeLoop(video) {
+      const reader = await getBarcodeReader();
+      const canvas = document.getElementById('scanCanvas');
+      const statusEl = document.getElementById('cameraStatusText');
+      if (!reader) {
+        statusEl.textContent = 'ブラウザ標準バーコード読取非対応：静止画読取またはJAN手入力をご利用ください';
+        return;
+      }
+      const tick = async () => {
+        if (!state.scanLoopActive || !state.cameraStream) return;
+        if (video.readyState >= 2) {
+          canvas.width = video.videoWidth || 640;
+          canvas.height = video.videoHeight || 480;
+          canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+          try {
+            const code = await reader(canvas);
+            if (code) await handleJanDetected(code, true);
+          } catch {}
+        }
+        setTimeout(() => requestAnimationFrame(tick), 300);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    async function decodeBarcodeFromFile(file) {
+      const reader = await getBarcodeReader();
+      if (!reader) {
+        showToast('このブラウザでは静止画自動読取が非対応のため、JAN手入力をご利用ください');
+        return;
+      }
+      const dataUrl = await compressImageFile(file, 1400, 0.92);
+      const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const code = await reader(c).catch(() => null);
+      if (code) await handleJanDetected(code, false);
+      else showToast('静止画からJANを読み取れませんでした。手入力または箱正面撮影をご利用ください');
+    }
+
+    async function handleBoxFrontOcr(file) {
+      const compressed = await compressImageFile(file, 1200, 0.82);
+      openQuickRegister({
+        jan: '', name: '', grade: 'HG', status: 'unbuilt', isBlindBox: false,
+        userBoxPhotoDataUrl: compressed, externalImageUrl: null,
+        matchLabel: '箱写真から手入力登録',
+        apiLabel: 'オフライン対応（名前を入力して登録）',
+        sourceUrl: null
+      });
+    }
+
+    async function handleJanDetected(rawJan, fromContinuousCamera = false) {
+      const { valid, digits } = validateJan(rawJan);
+      if (!valid) {
+        showToast(`JANコードの桁数またはチェックディジットが不正です（${digits || '空'}）`);
+        return;
+      }
+      const now = Date.now();
+      // 同一JAN連続スキャン時の二重登録防止（3.5秒ロック）
+      if (digits === state.lastDetectedJan && now - state.lastDetectedAt < 3500) {
+        showToast('同じJANが連続検出されました（自動二重登録を防止）。追加は「＋1箱追加」を押してください');
+        return;
+      }
+      state.lastDetectedJan = digits;
+      state.lastDetectedAt = now;
+
+      const result = await lookupByJan(digits);
+      const existingUnbuilt = state.items.find(it => {
+        const p = state.products.find(pr => pr.id === it.productId);
+        return p && p.jan === digits && it.status === 'unbuilt' && !p.isBlindBox;
+      });
+
+      if (result.candidates.length > 0) {
+        const top = result.candidates[0];
+        openQuickRegister({
+          ...top,
+          candidates: result.candidates,
+          existingItemId: existingUnbuilt?.id || null,
+          matchLabel: existingUnbuilt ? `所持中（未組立 ${existingUnbuilt.quantity}箱）` : 'JAN照合一致',
+          apiLabel: result.source === 'yahoo_api' ? 'Yahoo! API実接続'
+                  : result.source === 'demo_mock' ? 'デモ模擬データ'
+                  : result.source === 'local' ? '登録済みマスター' : '未接続'
+        });
+      } else {
+        openQuickRegister({
+          jan: digits, name: '', grade: 'HG', status: 'unbuilt', isBlindBox: false,
+          externalImageUrl: null, sourceUrl: null,
+          matchLabel: '商品名不明（JAN未登録）',
+          apiLabel: result.source === 'api_error' ? `APIエラー(${result.error})`
+                  : result.apiConnected ? '該当なし' : 'API未接続（手入力登録可）'
+        });
+      }
+    }
+
+    function openQuickRegister(payload) {
+      state.pendingScan = {
+        jan: payload.jan || '', name: payload.name || '', maker: payload.maker || '',
+        grade: payload.grade || 'HG', series: payload.series || '', priceText: payload.priceText || '',
+        status: payload.status || 'unbuilt',
+        isBlindBox: Boolean(payload.isBlindBox || payload.grade === '食玩'),
+        externalImageUrl: payload.externalImageUrl || null,
+        externalImageVerified: Boolean(payload.externalImageVerified),
+        userBoxPhotoDataUrl: payload.userBoxPhotoDataUrl || null,
+        sourceUrl: payload.sourceUrl || null,
+        existingItemId: payload.existingItemId || null,
+        qty: 1
+      };
+      const card = document.getElementById('scanResultCard');
+      card.classList.remove('hidden');
+      document.getElementById('qrMatchBadge').textContent = payload.matchLabel || '登録確認';
+      document.getElementById('qrApiState').textContent = payload.apiLabel || '';
+      document.getElementById('qrName').value = state.pendingScan.name;
+      document.getElementById('qrGrade').value = state.pendingScan.grade;
+      document.getElementById('qrStatus').value = state.pendingScan.status;
+      document.getElementById('qrQtyVal').textContent = '1';
+
+      const btnPlus1 = document.getElementById('btnQrAddOneMore');
+      btnPlus1.classList.toggle('hidden', !state.pendingScan.existingItemId);
+      toggleShokuganFields();
+      renderQrThumb();
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleShokuganFields() {
+      const isShokugan = document.getElementById('qrGrade').value === '食玩';
+      document.getElementById('qrShokuganRow').classList.toggle('hidden', !isShokugan);
+      const unk = document.getElementById('qrBlindUnknown').checked;
+      document.getElementById('qrShokuganContent').classList.toggle('hidden', unk);
+    }
+
+    function renderQrThumb() {
+      const wrap = document.getElementById('qrImageWrap');
+      const p = state.pendingScan;
+      const srcWrap = document.getElementById('qrSourceLinkWrap');
+      if (p.userBoxPhotoDataUrl) {
+        wrap.innerHTML = `<img src="${p.userBoxPhotoDataUrl}" alt="撮影済み箱写真" />`;
+      } else if (p.externalImageUrl) {
+        wrap.innerHTML = `<img src="${esc(p.externalImageUrl)}" alt="商品箱画像" />`;
+      } else {
+        wrap.innerHTML = `<div class="dummy-box"><div class="dummy-box-band g-${esc(p.grade)}">${esc(p.grade)}</div><div class="dummy-box-body"><div class="dummy-box-title">${esc(p.name || '商品名未入力')}</div><span class="dummy-box-missing">画像未取得（仮箱表示）</span></div></div>`;
+      }
+      if (p.sourceUrl) {
+        srcWrap.classList.remove('hidden');
+        srcWrap.innerHTML = `出典: <a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.sourceUrl)}</a>`;
+      } else {
+        srcWrap.classList.add('hidden');
+      }
+    }
+
+    async function commitQuickRegister(forceIncrementExisting = false) {
+      const p = state.pendingScan;
+      if (!p) return;
+      const name = document.getElementById('qrName').value.trim();
+      const grade = document.getElementById('qrGrade').value;
+      const status = document.getElementById('qrStatus').value;
+      const qty = p.qty || 1;
+      const isShokugan = grade === '食玩';
+      const blindUnknown = isShokugan && document.getElementById('qrBlindUnknown').checked;
+      const shokuganContent = isShokugan && !blindUnknown ? document.getElementById('qrShokuganContent').value.trim() : null;
+
+      if (!name && !p.jan) { showToast('商品名またはJANを入力してください'); return; }
+
+      let productId = null;
+      if (p.jan) {
+        productId = `prod-jan-${p.jan}`;
+        await db.put('products', {
+          id: productId, jan: p.jan, name: name || `JAN:${p.jan}（名称未確認）`,
+          maker: p.maker || '', grade, series: p.series || '', priceText: p.priceText || '',
+          isBlindBox: isShokugan, externalImageUrl: p.externalImageUrl,
+          externalImageVerified: Boolean(p.externalImageUrl), sourceUrl: p.sourceUrl
+        });
+      }
+
+      if (forceIncrementExisting && p.existingItemId) {
+        const target = state.items.find(i => i.id === p.existingItemId);
+        if (target) {
+          const prevQty = target.quantity;
+          target.quantity += 1;
+          await db.put('items', target);
+          await reloadAllData();
+          showToast(`「${target.customName}」を＋1箱追加（計${target.quantity}箱）`, async () => {
+            target.quantity = prevQty;
+            await db.put('items', target);
+            await reloadAllData();
+          });
+          document.getElementById('scanResultCard').classList.add('hidden');
+          state.pendingScan = null;
+          return;
+        }
+      }
+
+      const mergeTarget = (!isShokugan && status === 'unbuilt' && productId)
+        ? state.items.find(i => i.productId === productId && i.status === 'unbuilt')
+        : null;
+
+      if (mergeTarget) {
+        const prevQty = mergeTarget.quantity;
+        mergeTarget.quantity += qty;
+        if (p.userBoxPhotoDataUrl) mergeTarget.userBoxPhotoDataUrl = p.userBoxPhotoDataUrl;
+        await db.put('items', mergeTarget);
+        await reloadAllData();
+        showToast(`「${mergeTarget.customName}」に＋${qty}箱加算しました`, async () => {
+          mergeTarget.quantity = prevQty;
+          await db.put('items', mergeTarget);
+          await reloadAllData();
+        });
+      } else {
+        const newItem = {
+          id: uuid(), workspace: state.workspace, productId,
+          customName: name || (isShokugan ? '食玩（シリーズ名未入力）' : `商品名不明（JAN:${p.jan}）`),
+          grade, status, quantity: qty, location: '',
+          shokuganContent, userBoxPhotoDataUrl: p.userBoxPhotoDataUrl || null,
+          createdAt: new Date().toISOString()
+        };
+        await db.put('items', newItem);
+        await reloadAllData();
+        showToast(`「${newItem.customName}」を棚に登録しました`, async () => {
+          await db.del('items', newItem.id);
+          await reloadAllData();
+        });
+      }
+
+      document.getElementById('scanResultCard').classList.add('hidden');
+      document.getElementById('inputManualJan').value = '';
+      state.pendingScan = null;
+    }
+
+    /* =========================================================================
+     * 4. 「箱」画面（木製模型店ラック）描画＆編集・分離操作
+     * ========================================================================= */
+    function renderShelf() {
+      const rack = document.getElementById('woodRackContainer');
+      const stats = document.getElementById('shelfStats');
+
+      const activeItems = state.items.filter(i => i.status !== 'completed');
+      const wipCount = activeItems.filter(i => i.status === 'building').reduce((s,x)=>s+x.quantity, 0);
+      const unbuiltCount = activeItems.filter(i => i.status === 'unbuilt').reduce((s,x)=>s+x.quantity, 0);
+      const noBuildCount = activeItems.filter(i => i.status === 'no_build').reduce((s,x)=>s+x.quantity, 0);
+      stats.innerHTML = `<span>制作中 <b>${wipCount}</b></span><span>未組立 <b>${unbuiltCount}</b></span><span>組立なし <b>${noBuildCount}</b></span><span>完成誌 <b>${state.magazines.length}冊</b></span>`;
+
+      const filtered = state.shelfFilter === 'all' ? activeItems : activeItems.filter(i => i.status === state.shelfFilter);
+
+      if (filtered.length === 0) {
+        rack.innerHTML = `
+          <div class="shelf-tier">
+            <div class="shelf-tier-header"><span class="shelf-tag">棚は空です</span></div>
+            <div style="background:rgba(255,250,242,0.9);padding:16px;border-radius:8px;font-size:13px;line-height:1.65">
+              左下の<b>「スキャン」</b>からJANコードを読み取るか、右上の<b>「デモ切替」</b>で模型店の棚と雑誌サンプルを体験できます。
+            </div>
+            <div class="shelf-plank"></div>
+          </div>`;
+        return;
+      }
+
+      const tiers = [];
+      const wipItems = filtered.filter(i => i.status === 'building');
+      if (wipItems.length > 0) tiers.push({ label: '制作中', isWip: true, items: wipItems });
+
+      const unbuiltItems = filtered.filter(i => i.status === 'unbuilt');
+      for (const g of ['HG', 'MG', 'RG', '食玩', 'その他']) {
+        const group = unbuiltItems.filter(i => (i.grade || 'その他') === g);
+        if (group.length > 0) tiers.push({ label: g, isWip: false, items: group });
+      }
+
+      const colItems = filtered.filter(i => i.status === 'no_build');
+      if (colItems.length > 0) tiers.push({ label: '組立なし', isWip: false, items: colItems });
+
+      rack.innerHTML = tiers.map(t => {
+        const totalBoxes = t.items.reduce((s, x) => s + x.quantity, 0);
+        return `
+          <div class="shelf-tier">
+            <div class="shelf-tier-header">
+              <span class="shelf-tag ${t.isWip ? 'tag-wip' : ''}">${esc(t.label)}</span>
+              <span class="shelf-count-mini">${totalBoxes}箱</span>
+            </div>
+            <div class="shelf-boxes-area">${t.items.map(renderBoxCard).join('')}</div>
+            <div class="shelf-plank" aria-hidden="true"></div>
+          </div>`;
+      }).join('');
+
+      rack.querySelectorAll('.model-box-btn').forEach(btn => {
+        btn.onclick = () => openBoxDetailModal(btn.dataset.id);
+      });
+    }
+
+    function renderBoxCard(item) {
+      const prod = state.products.find(p => p.id === item.productId);
+      const photoUrl = item.userBoxPhotoDataUrl || (prod?.externalImageUrl || null);
+      const isBlindUnknown = item.grade === '食玩' && !item.shokuganContent;
+      const stackedClass = item.quantity > 1 ? 'is-stacked' : '';
+
+      const innerHtml = photoUrl
+        ? `<img class="box-spine-photo" src="${esc(photoUrl)}" alt="${esc(item.customName)}" />`
+        : `<div class="dummy-box">
+             <div class="dummy-box-band g-${esc(item.grade)}">${esc(item.grade)}</div>
+             <div class="dummy-box-body">
+               <div class="dummy-box-title">${esc(item.customName)}</div>
+               <div class="dummy-box-meta">${prod?.jan ? `JAN ${esc(prod.jan)}` : 'JANなし'}${item.location ? ` / ${esc(item.location)}` : ''}</div>
+               <span class="dummy-box-missing">箱写真未取得</span>
+             </div>
+           </div>`;
+
+      const badges = [];
+      if (item.status === 'building') badges.push('<span class="wip-pill">制作中</span>');
+      if (isBlindUnknown) badges.push('<span class="blind-pill">中身未確認</span>');
+      else if (item.shokuganContent) badges.push(`<span class="qty-pill" style="background:#9a4e12">${esc(item.shokuganContent)}</span>`);
+      if (item.quantity > 1) badges.push(`<span class="qty-pill">×${item.quantity}箱</span>`);
+
+      return `
+        <button class="model-box-btn ${stackedClass}" data-id="${esc(item.id)}" type="button" aria-label="${esc(item.customName)} を開く">
+          <div class="box-spine-card">
+            ${innerHtml}
+            <div class="box-overlay-badges">${badges.join('')}</div>
+          </div>
+        </button>`;
+    }
+
+    function openBoxDetailModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      const prod = state.products.find(p => p.id === item.productId);
+      const sheet = document.getElementById('modalSheet');
+      const isShokugan = item.grade === '食玩';
+
+      sheet.innerHTML = `
+        <div class="modal-head">
+          <h2>箱の詳細・編集</h2>
+          <button id="btnCloseModal" class="btn-secondary" type="button">閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div><label class="field-label">商品名</label><input id="edName" type="text" value="${esc(item.customName)}" /></div>
+          <div class="qr-row-2">
+            <div>
+              <label class="field-label">規格・棚</label>
+              <select id="edGrade">
+                ${['HG','MG','RG','食玩','その他'].map(g => `<option value="${g}" ${item.grade===g?'selected':''}>${g}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">状態</label>
+              <select id="edStatus">
+                <option value="unbuilt" ${item.status==='unbuilt'?'selected':''}>未組立</option>
+                <option value="building" ${item.status==='building'?'selected':''}>制作中</option>
+                <option value="no_build" ${item.status==='no_build'?'selected':''}>組立なし</option>
+              </select>
+            </div>
+          </div>
+          <div class="qr-row-2">
+            <div><label class="field-label">所持箱数</label><input id="edQty" type="text" inputmode="numeric" value="${item.quantity}" /></div>
+            <div><label class="field-label">保管場所（任意）</label><input id="edLoc" type="text" value="${esc(item.location||'')}" placeholder="例：クローゼット上段" /></div>
+          </div>
+          ${isShokugan ? `
+            <div style="background:#fdf3e3;padding:10px;border-radius:8px;border:1px solid #e6c692">
+              <label class="field-label">食玩の中身（空欄＝中身未確認）</label>
+              <input id="edShokugan" type="text" value="${esc(item.shokuganContent||'')}" placeholder="開封後に中身名を入力" />
+              ${item.quantity > 1 ? `<button id="btnSplitShokugan" class="btn-accent" type="button" style="margin-top:8px;width:100%">1箱だけ開封して中身別に分ける（残${item.quantity-1}箱は未確認のまま）</button>` : ''}
+            </div>` : ''}
+          <div style="font-size:12px;color:#6c5e50;word-break:break-all">
+            JAN: <b>${esc(prod?.jan || '未登録')}</b>
+            ${prod?.sourceUrl ? `<br>出典: <a href="${esc(prod.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(prod.sourceUrl)}</a>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="btn-secondary" for="edPhotoFile" style="flex:1">箱写真を差し替え</label>
+            <input id="edPhotoFile" type="file" accept="image/*" capture="environment" class="hidden" />
+            ${item.status === 'unbuilt' && item.quantity > 1 ? `<button id="btnStartOneBox" class="btn-accent" type="button" style="flex:1">1箱を制作開始（残${item.quantity-1}箱維持）</button>` : ''}
+          </div>
+          ${item.status !== 'no_build' ? `
+            <button id="btnMakeCompleted" class="btn-primary" type="button">
+              ${item.quantity > 1 ? `1箱を「完成」にして雑誌を作る（未組立${item.quantity-1}箱を維持）` : '「完成」にしてこの作品の雑誌を作る'}
+            </button>` : ''}
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button id="btnSaveBox" class="btn-primary" style="flex:2" type="button">変更を保存</button>
+            <button id="btnDelBox" class="btn-danger" style="flex:1" type="button">削除</button>
+          </div>
+        </div>`;
+
+      openModal();
+      document.getElementById('btnCloseModal').onclick = closeModal;
+
+      document.getElementById('edPhotoFile').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        item.userBoxPhotoDataUrl = await compressImageFile(f, 1000, 0.82);
+        await db.put('items', item);
+        await reloadAllData();
+        showToast('箱写真を差し替えました');
+      };
+
+      document.getElementById('btnSaveBox').onclick = async () => {
+        item.customName = document.getElementById('edName').value.trim() || item.customName;
+        item.grade = document.getElementById('edGrade').value;
+        item.status = document.getElementById('edStatus').value;
+        item.quantity = Math.max(1, parseInt(document.getElementById('edQty').value, 10) || 1);
+        item.location = document.getElementById('edLoc').value.trim();
+        if (isShokugan) item.shokuganContent = document.getElementById('edShokugan').value.trim() || null;
+        await db.put('items', item);
+        await reloadAllData();
+        closeModal();
+        showToast('箱の情報を更新しました');
+      };
+
+      const btnStartOne = document.getElementById('btnStartOneBox');
+      if (btnStartOne) {
+        btnStartOne.onclick = async () => {
+          item.quantity -= 1;
+          await db.put('items', item);
+          await db.put('items', { ...item, id: uuid(), status: 'building', quantity: 1, createdAt: new Date().toISOString() });
+          await reloadAllData();
+          closeModal();
+          showToast(`1箱を「制作中」に移動しました（未組立 ${item.quantity}箱を維持）`);
+        };
+      }
+
+      const btnSplit = document.getElementById('btnSplitShokugan');
+      if (btnSplit) {
+        btnSplit.onclick = async () => {
+          const content = document.getElementById('edShokugan').value.trim();
+          if (!content) { showToast('先に開封した中身名を入力してください'); return; }
+          item.quantity -= 1;
+          await db.put('items', item);
+          await db.put('items', { ...item, id: uuid(), quantity: 1, shokuganContent: content, createdAt: new Date().toISOString() });
+          await reloadAllData();
+          closeModal();
+          showToast(`「${content}」を分離登録（未確認 ${item.quantity}箱を維持）`);
+        };
+      }
+
+      const btnComp = document.getElementById('btnMakeCompleted');
+      if (btnComp) {
+        btnComp.onclick = async () => {
+          if (item.quantity > 1) {
+            item.quantity -= 1;
+            await db.put('items', item);
+          } else {
+            item.status = 'completed';
+            await db.put('items', item);
+          }
+          await reloadAllData();
+          const suggestedTitle = item.customName.replace(/^(HGUC|HG|MG|RG)\s*(1\/\d+\s*)?/i, '').trim();
+          openMagazineEditorModal(null, {
+            linkedItemId: item.id,
+            magazineTitle: suggestedTitle || item.customName,
+            kitInfo: { text: prod?.kitSummary || '', sourceUrl: prod?.sourceUrl || '', verified: Boolean(prod?.kitSummary) },
+            mechaInfo: { mode: 'mecha', text: prod?.mechaSummary || '', sourceUrl: prod?.sourceUrl || '', verified: Boolean(prod?.mechaSummary) }
+          });
+        };
+      }
+
+      document.getElementById('btnDelBox').onclick = async () => {
+        await db.del('items', item.id);
+        await reloadAllData();
+        closeModal();
+        showToast('箱を削除しました');
+      };
+    }
+
+    /* =========================================================================
+     * 5. 「雑誌」画面（完成品1体＝雑誌1冊）
+     * ========================================================================= */
+    function renderMagazines() {
+      const grid = document.getElementById('magazineGrid');
+      if (state.magazines.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px;font-size:13px;line-height:1.65">
+          まだ完成品の雑誌がありません。<br>右上の<b>「＋ 完成品を追加」</b>から、箱なし・JANなしの昔の作品も写真と機体名だけで1冊にできます。
+        </div>`;
+        return;
+      }
+      grid.innerHTML = state.magazines.map(m => {
+        const pos = `${m.coverCrop?.x ?? 50}% ${m.coverCrop?.y ?? 35}%`;
+        return `
+          <button class="mag-cover-card" data-magid="${esc(m.id)}" type="button" aria-label="雑誌 ${esc(m.magazineTitle)} を開く">
+            ${m.coverPhotoDataUrl ? `<img class="mag-cover-photo" src="${esc(m.coverPhotoDataUrl)}" alt="${esc(m.magazineTitle)}" style="object-position:${pos}" />` : ''}
+            <div class="mag-cover-scrim-top"></div>
+            <div class="mag-cover-scrim-bot"></div>
+            <div class="mag-cover-overlay">
+              <div>
+                <div class="mag-meta-strip"><span>NO.${esc(m.issueNo || '01')}</span><span>${esc(m.completedAt || '')}</span></div>
+                <h2 class="mag-masthead">${esc(m.magazineTitle)}</h2>
+              </div>
+              <div class="mag-bottom-stack">
+                <span class="mag-feature-tag">SPECIAL FEATURE</span>
+                <p class="mag-feature-head">${esc(m.featureHeadline || '完成ギャラリー＆制作記録')}</p>
+                <ul class="mag-coverlines">
+                  ${(m.coverLines || []).slice(0, 2).map(l => `<li>■ ${esc(l)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.mag-cover-card').forEach(btn => {
+        btn.onclick = () => openMagazineReaderModal(btn.dataset.magid);
+      });
+    }
+
+    function formatUserBuildMemoOnly(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '（制作メモ未記入 — 編集からご自身の記録を追記できます）';
+      return trimmed.split(/\n+/).map(l => l.trim()).filter(Boolean).join('\n\n');
+    }
+
+    function openMagazineReaderModal(magId) {
+      const m = state.magazines.find(x => x.id === magId);
+      if (!m) return;
+      const pos = `${m.coverCrop?.x ?? 50}% ${m.coverCrop?.y ?? 35}%`;
+      const sheet = document.getElementById('modalSheet');
+      sheet.innerHTML = `
+        <div class="modal-head">
+          <h2>NO.${esc(m.issueNo)} ${esc(m.magazineTitle)}</h2>
+          <div style="display:flex;gap:6px">
+            <button id="btnEditMag" class="btn-accent" type="button">編集</button>
+            <button id="btnExportMagHtml" class="btn-secondary" type="button">HTML書出</button>
+            <button id="btnCloseModal" class="btn-secondary" type="button">閉じる</button>
+          </div>
+        </div>
+
+        <div class="mag-cover-card" style="width:100%;aspect-ratio:3/4;cursor:default">
+          ${m.coverPhotoDataUrl ? `<img class="mag-cover-photo" src="${esc(m.coverPhotoDataUrl)}" alt="${esc(m.magazineTitle)}" style="object-position:${pos}" />` : ''}
+          <div class="mag-cover-scrim-top"></div>
+          <div class="mag-cover-scrim-bot"></div>
+          <div class="mag-cover-overlay" style="padding:16px">
+            <div>
+              <div class="mag-meta-strip" style="font-size:11px"><span>ISSUE NO.${esc(m.issueNo)}</span><span>${esc(m.completedAt || '')}</span></div>
+              <h1 class="mag-masthead" style="font-size:32px;margin-top:8px">${esc(m.magazineTitle)}</h1>
+            </div>
+            <div class="mag-bottom-stack" style="gap:6px">
+              <span class="mag-feature-tag" style="font-size:11px">巻頭特集</span>
+              <p class="mag-feature-head" style="font-size:20px">${esc(m.featureHeadline || '')}</p>
+              <ul class="mag-coverlines" style="font-size:12px">
+                ${(m.coverLines || []).map(l => `<li>■ ${esc(l)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        ${(m.galleryPhotos && m.galleryPhotos.length) ? `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+            ${m.galleryPhotos.map(g => `<img src="${esc(g)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px" alt="別角度写真" />`).join('')}
+          </div>` : ''}
+
+        <article class="mag-reader-article">
+          <section class="article-sec">
+            <h3>制作記（本人メモのみ）</h3>
+            <p class="article-body">${esc(formatUserBuildMemoOnly(m.buildMemoRaw))}</p>
+          </section>
+          <section class="article-sec">
+            <h3>キット解説（実物の商品情報）</h3>
+            ${m.kitInfo?.verified ? `<p class="article-body">${esc(m.kitInfo.text)}</p>` : `<span class="unverified-chip">未確認</span><p class="article-body" style="margin-top:4px">${esc(m.kitInfo?.text || '')}</p>`}
+            ${m.kitInfo?.sourceUrl ? `<p style="font-size:11px;margin:6px 0 0;word-break:break-all">出典: <a href="${esc(m.kitInfo.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(m.kitInfo.sourceUrl)}</a></p>` : ''}
+          </section>
+          <section class="article-sec">
+            <h3>${m.mechaInfo?.mode === 'series' ? '元ネタ・シリーズ紹介' : '機体設定（劇中・出典情報）'}</h3>
+            ${m.mechaInfo?.verified ? `<p class="article-body">${esc(m.mechaInfo.text)}</p>` : `<span class="unverified-chip">未確認</span><p class="article-body" style="margin-top:4px">${esc(m.mechaInfo?.text || '')}</p>`}
+            ${m.mechaInfo?.sourceUrl ? `<p style="font-size:11px;margin:6px 0 0;word-break:break-all">出典: <a href="${esc(m.mechaInfo.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(m.mechaInfo.sourceUrl)}</a></p>` : ''}
+          </section>
+        </article>`;
+
+      openModal();
+      document.getElementById('btnCloseModal').onclick = closeModal;
+      document.getElementById('btnEditMag').onclick = () => openMagazineEditorModal(m.id);
+      document.getElementById('btnExportMagHtml').onclick = () => exportStandaloneMagazineHtml(m);
+    }
+
+    function openMagazineEditorModal(magId = null, prefill = {}) {
+      const existing = magId ? state.magazines.find(x => x.id === magId) : null;
+      const draft = existing ? JSON.parse(JSON.stringify(existing)) : {
+        id: uuid(), workspace: state.workspace,
+        issueNo: String(state.magazines.length + 1).padStart(2, '0'),
+        linkedItemId: prefill.linkedItemId || null,
+        magazineTitle: prefill.magazineTitle || '',
+        featureHeadline: '',
+        coverLines: [],
+        coverPhotoDataUrl: '',
+        coverCrop: { x: 50, y: 35 },
+        galleryPhotos: [],
+        buildMemoRaw: '',
+        kitInfo: prefill.kitInfo || { text: '', sourceUrl: '', verified: false },
+        mechaInfo: prefill.mechaInfo || { mode: 'mecha', text: '', sourceUrl: '', verified: false },
+        completedAt: new Date().toISOString().slice(0, 10)
+      };
+
+      const sheet = document.getElementById('modalSheet');
+      sheet.innerHTML = `
+        <div class="modal-head">
+          <h2>${existing ? '雑誌を編集' : '完成品から雑誌を作る（最小：写真と機体名）'}</h2>
+          <button id="btnCloseModal" class="btn-secondary" type="button">閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <label class="field-label">誌名（機体名／作品名・必須）</label>
+            <input id="mgTitle" type="text" value="${esc(draft.magazineTitle)}" placeholder="例：スコープドッグ / ブルーディスティニー2号機" />
+          </div>
+          <div>
+            <label class="field-label">表紙写真（トリミング位置調整可）</label>
+            <label class="btn-secondary" for="mgCoverFile" style="display:block">表紙写真を選ぶ／撮影する</label>
+            <input id="mgCoverFile" type="file" accept="image/*" class="hidden" />
+            <div id="mgCoverPreviewWrap" style="margin-top:8px"></div>
+            <div class="qr-row-2" style="margin-top:6px">
+              <div><label class="field-label">横位置 (<span id="cropXVal">${draft.coverCrop.x}</span>%)</label><input id="mgCropX" type="range" min="0" max="100" value="${draft.coverCrop.x}" /></div>
+              <div><label class="field-label">縦位置 (<span id="cropYVal">${draft.coverCrop.y}</span>%)</label><input id="mgCropY" type="range" min="0" max="100" value="${draft.coverCrop.y}" /></div>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">特集見出し（任意・短く）</label>
+            <input id="mgFeature" type="text" value="${esc(draft.featureHeadline)}" placeholder="例：筆塗りで魅せる装甲" />
+          </div>
+          <div>
+            <label class="field-label">カバーライン（改行区切り・最大3行）</label>
+            <textarea id="mgLines" rows="2" placeholder="例：水性筆塗りの手順メモ">${esc((draft.coverLines||[]).join('\n'))}</textarea>
+          </div>
+          <div>
+            <label class="field-label">別角度のギャラリー写真を追加</label>
+            <input id="mgGalleryFiles" type="file" accept="image/*" multiple />
+          </div>
+          <div>
+            <label class="field-label">制作記メモ（書いた内容のみ反映・自動捏造なし）</label>
+            <textarea id="mgBuildMemo" rows="4" placeholder="行った工作・塗装・仕上げのメモ">${esc(draft.buildMemoRaw)}</textarea>
+          </div>
+          <div>
+            <label class="field-label">キット解説（商品情報）／出典URL</label>
+            <textarea id="mgKitText" rows="2">${esc(draft.kitInfo.text)}</textarea>
+            <input id="mgKitUrl" type="text" style="margin-top:4px" value="${esc(draft.kitInfo.sourceUrl)}" placeholder="https://...（出典URL）" />
+          </div>
+          <div>
+            <label class="field-label">機体設定・元ネタ紹介／出典URL</label>
+            <select id="mgMechaMode" style="margin-bottom:4px">
+              <option value="mecha" ${draft.mechaInfo.mode!=='series'?'selected':''}>機体設定（劇中・出典情報）</option>
+              <option value="series" ${draft.mechaInfo.mode==='series'?'selected':''}>元ネタ・シリーズ紹介</option>
+            </select>
+            <textarea id="mgMechaText" rows="2">${esc(draft.mechaInfo.text)}</textarea>
+            <input id="mgMechaUrl" type="text" style="margin-top:4px" value="${esc(draft.mechaInfo.sourceUrl)}" placeholder="https://...（出典URL）" />
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button id="btnSaveMag" class="btn-primary" style="flex:2" type="button">この雑誌を発行・保存</button>
+            ${existing ? `<button id="btnDelMag" class="btn-danger" style="flex:1" type="button">削除</button>` : ''}
+          </div>
+        </div>`;
+
+      const updatePreview = () => {
+        const wrap = document.getElementById('mgCoverPreviewWrap');
+        if (!draft.coverPhotoDataUrl) { wrap.innerHTML = '<p class="mini-label">写真未選択</p>'; return; }
+        wrap.innerHTML = `<img src="${esc(draft.coverPhotoDataUrl)}" style="width:100%;height:180px;object-fit:cover;object-position:${draft.coverCrop.x}% ${draft.coverCrop.y}%;border-radius:8px" alt="表紙プレビュー" />`;
+      };
+      updatePreview();
+
+      openModal();
+      document.getElementById('btnCloseModal').onclick = closeModal;
+      document.getElementById('mgCoverFile').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        draft.coverPhotoDataUrl = await compressImageFile(f, 1200, 0.84);
+        updatePreview();
+      };
+      document.getElementById('mgGalleryFiles').onchange = async (e) => {
+        for (const f of Array.from(e.target.files || []).slice(0, 6)) {
+          draft.galleryPhotos.push(await compressImageFile(f, 1000, 0.80));
+        }
+        showToast(`別角度写真を${draft.galleryPhotos.length}枚保持中`);
+      };
+      document.getElementById('mgCropX').oninput = (e) => {
+        draft.coverCrop.x = Number(e.target.value);
+        document.getElementById('cropXVal').textContent = String(draft.coverCrop.x);
+        updatePreview();
+      };
+      document.getElementById('mgCropY').oninput = (e) => {
+        draft.coverCrop.y = Number(e.target.value);
+        document.getElementById('cropYVal').textContent = String(draft.coverCrop.y);
+        updatePreview();
+      };
+
+      document.getElementById('btnSaveMag').onclick = async () => {
+        const title = document.getElementById('mgTitle').value.trim();
+        if (!title) { showToast('誌名（機体名・作品名）を入力してください'); return; }
+        draft.magazineTitle = title;
+        draft.featureHeadline = document.getElementById('mgFeature').value.trim();
+        draft.coverLines = document.getElementById('mgLines').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0, 3);
+        draft.buildMemoRaw = document.getElementById('mgBuildMemo').value;
+        draft.kitInfo = {
+          text: document.getElementById('mgKitText').value.trim(),
+          sourceUrl: document.getElementById('mgKitUrl').value.trim(),
+          verified: Boolean(document.getElementById('mgKitText').value.trim() && document.getElementById('mgKitUrl').value.trim())
+        };
+        draft.mechaInfo = {
+          mode: document.getElementById('mgMechaMode').value,
+          text: document.getElementById('mgMechaText').value.trim(),
+          sourceUrl: document.getElementById('mgMechaUrl').value.trim(),
+          verified: Boolean(document.getElementById('mgMechaText').value.trim() && document.getElementById('mgMechaUrl').value.trim())
+        };
+        await db.put('magazines', draft);
+        await reloadAllData();
+        switchTab('magazine');
+        closeModal();
+        showToast(`雑誌「${draft.magazineTitle}」を保存しました`);
+      };
+
+      if (existing) {
+        document.getElementById('btnDelMag').onclick = async () => {
+          await db.del('magazines', existing.id);
+          await reloadAllData();
+          closeModal();
+          showToast('雑誌を削除しました');
+        };
+      }
+    }
+
+    /* =========================================================================
+     * 6. バックアップ／復元・Mac単体HTML書出・設定モーダル
+     * ========================================================================= */
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
+    async function exportFullBackupJson() {
+      const payload = {
+        schema: 'hako-to-sakuhin-backup-v1',
+        exportedAt: new Date().toISOString(),
+        workspace: 'personal',
+        products: await db.getAll('products'),
+        items: (await db.getAll('items')).filter(x => x.workspace === 'personal'),
+        magazines: (await db.getAll('magazines')).filter(x => x.workspace === 'personal')
+      };
+      downloadBlob(
+        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+        `hako-to-sakuhin-backup-${new Date().toISOString().slice(0,10)}.json`
+      );
+      showToast('自分の在庫・雑誌・写真のバックアップを書き出しました');
+    }
+
+    async function importFullBackupJson(file) {
+      const parsed = JSON.parse(await file.text());
+      if (parsed.schema !== 'hako-to-sakuhin-backup-v1') throw new Error('非対応のバックアップ形式です');
+      for (const p of parsed.products || []) await db.put('products', p);
+      for (const it of parsed.items || []) await db.put('items', { ...it, workspace: 'personal' });
+      for (const mg of parsed.magazines || []) await db.put('magazines', { ...mg, workspace: 'personal' });
+      state.workspace = 'personal';
+      await reloadAllData();
+      showToast(`復元完了：箱${(parsed.items||[]).length}件・雑誌${(parsed.magazines||[]).length}冊`);
+    }
+
+    function exportStandaloneMagazineHtml(m) {
+      const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NO.${esc(m.issueNo)} ${esc(m.magazineTitle)} - 箱と作品</title>
+<style>body{margin:0;background:#1e1c1a;color:#222;font-family:-apple-system,"Hiragino Sans",sans-serif}.wrap{max-width:760px;margin:24px auto;background:#faf7f0;box-shadow:0 12px 40px rgba(0,0,0,.4)}.cover{position:relative;aspect-ratio:3/4;background:#14161a;overflow:hidden;color:#fff}.cover img{width:100%;height:100%;object-fit:cover;object-position:${m.coverCrop?.x??50}% ${m.coverCrop?.y??35}%}.ov{position:absolute;inset:0;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.78) 0%,transparent 38%,transparent 58%,rgba(0,0,0,.88) 100%)}h1{margin:8px 0 0;font-size:46px;line-height:1.08}.body{padding:28px 32px;line-height:1.8}h2{border-left:5px solid #c44424;padding-left:10px;margin-top:24px}</style></head>
+<body><div class="wrap"><div class="cover">${m.coverPhotoDataUrl?`<img src="${m.coverPhotoDataUrl}">`:''}<div class="ov"><div><div>ISSUE NO.${esc(m.issueNo)} / ${esc(m.completedAt||'')}</div><h1>${esc(m.magazineTitle)}</h1></div><div><div style="background:#d9381e;display:inline-block;padding:3px 10px;font-weight:900;font-size:12px">SPECIAL FEATURE</div><div style="font-size:26px;font-weight:900;color:#ffe46b;margin-top:6px">${esc(m.featureHeadline||'')}</div><ul>${(m.coverLines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div></div></div>
+<div class="body"><h2>制作記</h2><p style="white-space:pre-wrap">${esc(formatUserBuildMemoOnly(m.buildMemoRaw))}</p><h2>キット解説</h2><p>${esc(m.kitInfo?.text||'未確認')}</p>${m.kitInfo?.sourceUrl?`<p>出典: <a href="${esc(m.kitInfo.sourceUrl)}">${esc(m.kitInfo.sourceUrl)}</a></p>`:''}<h2>${m.mechaInfo?.mode==='series'?'元ネタ・シリーズ紹介':'機体設定'}</h2><p>${esc(m.mechaInfo?.text||'未確認')}</p>${m.mechaInfo?.sourceUrl?`<p>出典: <a href="${esc(m.mechaInfo.sourceUrl)}">${esc(m.mechaInfo.sourceUrl)}</a></p>`:''}</div></div></body></html>`;
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `magazine-NO${m.issueNo}-${m.magazineTitle}.html`);
+      showToast('Mac単体で開ける雑誌HTMLを書き出しました');
+    }
+
+    function openSettingsModal() {
+      const sheet = document.getElementById('modalSheet');
+      sheet.innerHTML = `
+        <div class="modal-head">
+          <h2>設定・外部連携・バックアップ</h2>
+          <button id="btnCloseModal" class="btn-secondary" type="button">閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="background:#fff;padding:12px;border:1px solid var(--border);border-radius:10px">
+            <h3 style="margin:0 0 6px;font-size:14px">Yahoo!ショッピングAPI v3 プロキシ連携</h3>
+            <p style="font-size:12px;color:#6c5e50;margin:0 0 8px">
+              APIキー(appid)はプロキシ側環境変数に保持し、ブラウザへは埋め込みません。送信するのはJANコードのみです。
+            </p>
+            <input id="setProxyUrl" type="text" value="${esc(state.settings.proxyUrl || '')}" placeholder="例：https://your-proxy.example.com （未入力＝未接続）" />
+            <button id="btnSaveProxy" class="btn-primary" style="width:100%;margin-top:8px" type="button">接続設定を保存</button>
+          </div>
+          <div style="background:#fff;padding:12px;border:1px solid var(--border);border-radius:10px">
+            <h3 style="margin:0 0 6px;font-size:14px">バックアップと復元（iPhone → Mac推奨）</h3>
+            <p style="font-size:12px;color:#6c5e50;margin:0 0 8px">
+              iPhone Safariの通常タブは7日間未利用時にデータが削除される制約があります。ホーム画面へ追加するか、定期的にJSON書き出しを行ってください。
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button id="btnExportJson" class="btn-accent" type="button">自分の在庫・作品・写真をJSON書き出し</button>
+              <label class="btn-secondary" for="inputRestoreJson">バックアップJSONから復元する</label>
+              <input id="inputRestoreJson" type="file" accept="application/json" class="hidden" />
+            </div>
+          </div>
+        </div>`;
+      openModal();
+      document.getElementById('btnCloseModal').onclick = closeModal;
+      document.getElementById('btnSaveProxy').onclick = () => {
+        saveSettings({ proxyUrl: document.getElementById('setProxyUrl').value.trim() });
+        showToast(state.settings.proxyUrl ? 'プロキシ接続先を保存しました' : '外部API接続を解除（未接続）にしました');
+        closeModal();
+      };
+      document.getElementById('btnExportJson').onclick = exportFullBackupJson;
+      document.getElementById('inputRestoreJson').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try { await importFullBackupJson(f); closeModal(); }
+        catch (err) { showToast(`復元失敗: ${err.message}`); }
+      };
+    }
+
+    /* =========================================================================
+     * 7. ナビゲーション・モーダル・トースト・起動
+     * ========================================================================= */
+    function switchTab(tabName) {
+      state.tab = tabName;
+      if (tabName !== 'scan') stopCamera();
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+    }
+    function openModal() { document.getElementById('modalBackdrop').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    function showToast(msg, undoFn = null) {
+      const t = document.getElementById('toast');
+      const u = document.getElementById('btnToastUndo');
+      document.getElementById('toastMessage').textContent = msg;
+      state.undoAction = undoFn;
+      u.classList.toggle('hidden', !undoFn);
+      t.classList.remove('hidden');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => t.classList.add('hidden'), undoFn ? 6500 : 3400);
+    }
+    function updateYahooCreditVisibility() {
+      document.getElementById('yahooCreditFooter').classList.toggle('hidden', !state.settings.proxyUrl);
+    }
+    function renderAll() {
+      const isDemo = state.workspace === 'demo';
+      const badge = document.getElementById('workspaceBadge');
+      badge.textContent = isDemo ? 'デモ体験中' : '自分の棚';
+      badge.className = `ws-badge ${isDemo ? 'ws-demo' : 'ws-personal'}`;
+      document.getElementById('demoBanner').classList.toggle('hidden', !isDemo);
+      document.getElementById('demoQuickScanBar').classList.toggle('hidden', !isDemo);
+      document.getElementById('btnToggleDemo').setAttribute('aria-pressed', String(isDemo));
+      document.getElementById('btnToggleDemo').textContent = isDemo ? '自分の棚へ' : 'デモ切替';
+      updateYahooCreditVisibility();
+      renderShelf();
+      renderMagazines();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+    document.getElementById('btnToggleDemo').onclick = async () => {
+      state.workspace = state.workspace === 'demo' ? 'personal' : 'demo';
+      if (state.workspace === 'demo') await ensureDemoSeeded(false);
+      await reloadAllData();
+      showToast(state.workspace === 'demo' ? 'デモモードに切替（自分の在庫は保護されています）' : '自分の棚に切り替えました');
+    };
+    document.getElementById('btnResetDemo').onclick = async () => {
+      await ensureDemoSeeded(true);
+      await reloadAllData();
+      showToast('デモデータを初期状態にリセットしました');
+    };
+    document.getElementById('btnOpenSettings').onclick = openSettingsModal;
+    document.getElementById('btnAddNoBoxWork').onclick = () => openMagazineEditorModal(null);
+    document.getElementById('btnStartCamera').onclick = startCamera;
+    document.getElementById('inputBarcodePhoto').onchange = (e) => e.target.files?.[0] && decodeBarcodeFromFile(e.target.files[0]);
+    document.getElementById('inputBoxFrontOcr').onchange = (e) => e.target.files?.[0] && handleBoxFrontOcr(e.target.files[0]);
+    document.getElementById('formManualJan').onsubmit = (e) => {
+      e.preventDefault();
+      handleJanDetected(document.getElementById('inputManualJan').value, false);
+    };
+    document.getElementById('btnManualNoJan').onclick = () => openQuickRegister({ matchLabel: 'JANなし手入力', apiLabel: '手入力モード' });
+    document.querySelectorAll('.chip-scan').forEach(btn => { btn.onclick = () => handleJanDetected(btn.dataset.jan, false); });
+    document.getElementById('qrGrade').onchange = toggleShokuganFields;
+    document.getElementById('qrBlindUnknown').onchange = toggleShokuganFields;
+    document.getElementById('btnQrQtyMinus').onclick = () => {
+      if (!state.pendingScan) return;
+      state.pendingScan.qty = Math.max(1, state.pendingScan.qty - 1);
+      document.getElementById('qrQtyVal').textContent = String(state.pendingScan.qty);
+    };
+    document.getElementById('btnQrQtyPlus').onclick = () => {
+      if (!state.pendingScan) return;
+      state.pendingScan.qty += 1;
+      document.getElementById('qrQtyVal').textContent = String(state.pendingScan.qty);
+    };
+    document.getElementById('inputQrUserPhoto').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f || !state.pendingScan) return;
+      state.pendingScan.userBoxPhotoDataUrl = await compressImageFile(f, 1000, 0.82);
+      renderQrThumb();
+    };
+    document.getElementById('btnQrCancel').onclick = () => { document.getElementById('scanResultCard').classList.add('hidden'); state.pendingScan = null; };
+    document.getElementById('btnQrAddOneMore').onclick = () => commitQuickRegister(true);
+    document.getElementById('btnQrSubmit').onclick = () => commitQuickRegister(false);
+    document.getElementById('btnToastUndo').onclick = async () => {
+      if (state.undoAction) { await state.undoAction(); state.undoAction = null; }
+      document.getElementById('toast').classList.add('hidden');
+    };
+    document.querySelectorAll('.shelf-filter-pills .pill').forEach(p => {
+      p.onclick = () => {
+        state.shelfFilter = p.dataset.filter;
+        document.querySelectorAll('.shelf-filter-pills .pill').forEach(x => x.classList.toggle('active', x === p));
+        renderShelf();
+      };
+    });
+    document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+
+    // 起動（初期タブ＝箱）
+    window.addEventListener('DOMContentLoaded', async () => {
+      await db.open();
+      await ensureDemoSeeded(false);
+      switchTab('box');
+      await reloadAllData();
+    });
+  </script>
+</body>
+</html>
